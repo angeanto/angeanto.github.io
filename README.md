@@ -36,7 +36,7 @@ The Accelerator is now authored in `_pages/senior-data-analyst-accelerator.md` a
 
 ## For Data Teams
 
-`_pages/for-data-teams.md` serves `/for-data-teams/` and is linked from `_data/navigation.yml`. It contains the owner-provided training and advisory copy. Both discussion calls to action use the existing Calendly destination, `https://calendly.com/antonisangelakis`. Page styling is scoped to `.data-teams-page` in `assets/css/main.scss`. Update the page and navigation together if its URL changes.
+`_pages/for-data-teams.md` serves `/for-data-teams/` and is linked from `_data/navigation.yml`. The page follows an end-to-end DataConscious Labs workflow from ingestion and version-controlled dbt models through lineage, BI, AI and experimentation. Its compact gallery links to the five original Lab screenshots at full size. Both discussion buttons use the existing Calendly booking link. The Trusted by section sits in the hero and uses grayscale client logos and displays each client's optional photos and testimonials in the same entry. Its entries are managed in `_data/team_workshops.yml`. See [For Data Teams maintenance](docs/maintenance/for-data-teams.md) for editing and preview checks.
 
 ## Social preview
 
@@ -44,7 +44,7 @@ The site description and canonical URL are defined in `_config.yml`. The default
 
 ## DataConscious navigation and visual identity
 
-Header and footer navigation use the same order: Home, Programs, For Teams, Insights, Speaking, About and The Senior Data Analyst Accelerator. Programs (`_pages/programs.md`) groups individual and team offers. The Labs screenshots are part of the working-architecture section on For Data Teams; there is no separate Projects page. Existing course, About and Insights permalinks are unchanged.
+Header and footer navigation use the same order: Home, Programs, For Teams, Insights, Speaking, About and The Senior Data Analyst Accelerator. Programs (`_pages/programs.md`) groups individual and team offers. The For Teams page describes the role of DataConscious Labs in workshops. Existing course, About and Insights permalinks are unchanged.
 
 `index.md` is the sole homepage. The inherited paginated article listing moved to `articles/index.html`; the archive is linked from Insights. Pagination uses `/articles/page:num/`, and the existing `/page2/` address redirects to its new location.
 

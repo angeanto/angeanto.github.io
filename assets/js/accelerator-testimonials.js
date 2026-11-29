@@ -1,10 +1,10 @@
-// Manual navigation only; without JavaScript all participant feedback stays readable.
-document.querySelectorAll('.accelerator-testimonials').forEach(function (carousel) {
+// Manual navigation only; without JavaScript all entries stay readable.
+document.querySelectorAll('[data-testimonial-carousel]').forEach(function (carousel) {
   if (carousel.dataset.ready) return;
   carousel.dataset.ready = 'true';
-  var slides = Array.from(carousel.querySelectorAll('.accelerator-testimonials__card'));
-  var controls = carousel.querySelector('.accelerator-testimonials__controls');
-  var position = carousel.querySelector('.accelerator-testimonials__position');
+  var slides = Array.from(carousel.querySelectorAll('[data-carousel-slide]'));
+  var controls = carousel.querySelector('[data-carousel-controls]');
+  var position = carousel.querySelector('[data-carousel-position]');
   var narrow = window.matchMedia('(max-width: 767px)');
   var page = 0;
   var perPage = 1;

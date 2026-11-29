@@ -28,33 +28,6 @@ $caption-font-family: $sans-serif;
 @import "minimal-mistakes/skins/{{ site.minimal_mistakes_skin | default: 'default' }}"; // skin
 @import "minimal-mistakes"; // main partials
 
-/* For Data Teams: scoped training and advisory landing page. */
-.data-teams-page {
-  .page__content { max-width: 1100px; }
-  .teams-hero {
-    padding: clamp(1.5rem, 4vw, 3rem);
-    margin-bottom: 2.5rem;
-    background: #faf9f4;
-    border-left: 5px solid #e5b600;
-    border-radius: 16px;
-    h2 { margin-top: 0; border: 0; font-size: 1.9em; }
-    .teams-eyebrow { color: #725900; font-size: 0.85rem; font-weight: 700; letter-spacing: 0.08em; }
-  }
-  .teams-capabilities {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    gap: 0 2rem;
-    h3 { padding: 1.2rem 1.2rem 0; margin: 0; background: #faf9f4; border-radius: 8px 8px 0 0; }
-    p { padding: 0.8rem 1.2rem 1.2rem; margin: 0 0 1rem; background: #faf9f4; border-radius: 0 0 8px 8px; }
-  }
-  .teams-data-flow { padding: 1.4rem; border: 1px solid #deded7; border-radius: 8px; color: #202124; font-weight: 600; p { margin: 0; } }
-  .btn { white-space: normal; }
-  @media (max-width: 767px) {
-    .teams-capabilities { display: block; }
-    .teams-hero h2 { font-size: 1.4em; }
-  }
-}
-
 /* Shared DataConscious identity: Poppins, white, charcoal and Labs gold. */
 body { background: #fff; color: #202124; font-family: 'Poppins', Arial, sans-serif; }
 h1, h2, h3, h4, h5, h6, .greedy-nav, button, input { font-family: 'Poppins', Arial, sans-serif; }
@@ -80,7 +53,7 @@ h1, h2, h3, h4, h5, h6, .greedy-nav, button, input { font-family: 'Poppins', Ari
 a:focus-visible, button:focus-visible { outline: 3px solid #725900; outline-offset: 4px; }
 .page__footer { background: #f7f7f4; color: #414141; border-top: 1px solid #e8e8e8; }
 .brand-footer-nav { display: flex; flex-wrap: wrap; gap: 1rem 1.8rem; margin-bottom: 1.5rem; }
-.brand-home, .brand-page, .data-teams-page {
+.brand-home, .brand-page {
   .page { float: none; width: 100%; padding-right: 0; }
   .page__content { max-width: 1200px; margin: auto; }
   .page__content p, .page__content li { font-size: 1rem; line-height: 1.8; }
@@ -136,12 +109,6 @@ a:focus-visible, button:focus-visible { outline: 3px solid #725900; outline-offs
 }
 .brand-page .lab-example { margin: 2rem 0 3rem; padding-bottom: 2rem; border-bottom: 1px solid #e8e8e8; }
 .brand-page .lab-example img { width: 100%; height: auto; }
-.data-teams-page {
-  .teams-hero { background: #faf9f4; border-color: #e5b600; }
-  .teams-hero .teams-eyebrow, .teams-data-flow { color: #725900; }
-  .teams-capabilities h3, .teams-capabilities p { background: #faf9f4; }
-  .teams-data-flow { border-color: #d9c570; }
-}
 @media (max-width: 800px) {
   .brand-home .brand-hero, .brand-home .brand-grid.three, .brand-home .brand-grid.two, .brand-home .brand-newsletter { grid-template-columns: 1fr; gap: 1.5rem; }
   .brand-home .brand-section { padding: 2rem 0; }
@@ -247,19 +214,6 @@ pre { overflow-x: auto; }
 .substack-mini-card-cta { color: #725900; font-weight: 600; }
 .section-heading { display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap; }
 .section-heading h2 { margin-top: 0; }
-.teams-capability { background: #faf9f4; border: 1px solid #deded7; border-radius: 16px; overflow: hidden; margin-bottom: 1rem; }
-.data-teams-page .teams-capabilities p { margin-bottom: 0; }
-.data-teams-page .labs-examples { margin-top: 2rem; }
-.data-teams-page .lab-example {
-  margin: 0;
-  padding: 1rem;
-  border: 1px solid #deded7;
-  border-radius: 16px;
-  background: #faf9f4;
-}
-.data-teams-page .lab-example img { display: block; width: 100%; border: 1px solid #e8e8e8; border-radius: 12px; }
-.data-teams-page .lab-example--lineage { max-width: 820px; margin: 0 auto 1.5rem; }
-.data-teams-page .labs-example-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.5rem; }
 .speaking-page .page__content { max-width: 900px; }
 .speaking-page .page__content > h2 { margin-top: 2.25rem; margin-bottom: 0.75rem; }
 .speaking-page .page__content > h3 { margin-top: 1.75rem; margin-bottom: 0.35rem; }
@@ -291,7 +245,6 @@ pre { overflow-x: auto; }
   .brand-home .brand-newsletter { padding: 1.25rem; }
   .substack-mini-card-link { flex-direction: column; align-items: stretch; }
   .substack-mini-card-media { flex-basis: auto; width: 100%; height: 180px; }
-  .data-teams-page .labs-example-grid { grid-template-columns: 1fr; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *:before, *:after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
@@ -464,3 +417,5 @@ pre { overflow-x: auto; }
 @import "ai-solutions";
 
 @import "accelerator-testimonials";
+
+@import "data-teams";
