@@ -1,0 +1,22 @@
+name = "dc-assessment-report"
+main = "entry.mjs"
+compatibility_date = "2026-12-11"
+preview_urls = false
+
+[vars]
+WEBSITE_ORIGIN = "https://data-conscious.com"
+
+[[ratelimits]]
+name = "IP_LIMIT"
+namespace_id = "413001"
+simple = { limit = 8, period = 60 }
+
+[[ratelimits]]
+name = "ADDRESS_LIMIT"
+namespace_id = "413002"
+simple = { limit = 2, period = 60 }
+
+[[rules]]
+type = "Data"
+globs = ["**/*.ttf"]
+fallthrough = true

@@ -1,366 +1,643 @@
 {
-  "version": "1.1.0",
+  "version": 2,
   "dimensions": [
     {
+      "id": "technical",
+      "name": "Technical & Analytical Thinking",
+      "profile": "The Technical Specialist",
+      "practice": "Pick a KPI that joins two fact tables. Write down what one row in each table represents, reconcile the total at that grain and check whether your conclusion changes when you use a different comparison group.",
+      "session": "Session 2 · Databases, warehousing, SQL and data modeling"
+    },
+    {
+      "id": "architecture",
+      "name": "Data Architecture & Engineering",
+      "profile": "The Analytics Architect",
+      "practice": "Take a daily mart and trace what happens when last month’s source record changes. Define which rows to rebuild, how a rerun stays safe, and what you would reconcile before publishing.",
+      "session": "Sessions 2 and 3 · Data modeling and analytics engineering"
+    },
+    {
       "id": "business",
-      "name": "Business judgment",
-      "exercise": "Write a one-page decision brief for a recurring report: decision owner, action, target metric, guardrails, and what evidence would change the decision.",
-      "extension": "Ask two stakeholders to independently interpret your decision brief. Resolve where their proposed actions differ."
+      "name": "Business Acumen & Strategy",
+      "profile": "The Business Strategist",
+      "practice": "Take a request for a new dashboard. Write down the decision, who owns it, the time window and which change in a metric would trigger action. Add one guardrail that would change your recommendation.",
+      "session": "Session 7 · Business thinking, KPIs, stakeholders and strategy"
     },
     {
-      "id": "modeling",
-      "name": "Modeling and architecture",
-      "exercise": "Sketch the grain of three related datasets. Mark join cardinalities and explain how historical attributes and freshness requirements affect the design.",
-      "extension": "Compare two viable designs using a written cost, latency, correctness, and ownership tradeoff table."
-    },
-    {
-      "id": "engineering",
-      "name": "Engineering workflow",
-      "exercise": "Take a transformation change through a branch and review. Include a failing regression fixture, a passing fix, and a recovery plan that preserves shared history.",
-      "extension": "Simulate a late correction and a repeated pipeline run. Demonstrate that the final result is complete and idempotent."
-    },
-    {
-      "id": "trust",
-      "name": "Data trust and semantics",
-      "exercise": "Document one metric’s owner, grain, time basis, exclusions, access rules, and reconciliation checks. Have another team reproduce it from that definition.",
-      "extension": "Design a versioned migration for a metric definition, including consumer notification and a parallel comparison period."
+      "id": "governance",
+      "name": "Data Governance & Quality",
+      "profile": "The Data Steward",
+      "practice": "Trace a disputed metric from the dashboard to its source. Document its owner, allowed uses and the one check that should block publication. Decide how tomorrow’s users would learn if the check failed.",
+      "session": "Session 5 · Governance, data quality and scaling analytics"
     },
     {
       "id": "communication",
-      "name": "Communication and AI judgment",
-      "exercise": "Write a five-sentence decision memo: finding, evidence, uncertainty, recommended action, and the next check. Independently verify every AI-assisted claim.",
-      "extension": "Give the same evidence to a peer and compare conclusions. Identify which assumptions explain any disagreement."
+      "name": "Communication & Stakeholder Management",
+      "profile": "The Business Translator",
+      "practice": "Present an analysis you already know in one minute. State the decision, the evidence that supports it, the uncertainty that could change it and who needs to act next.",
+      "session": "Session 4 · BI communication, storytelling and executive insights"
+    },
+    {
+      "id": "ai",
+      "name": "AI & Modern Analytics",
+      "profile": "The AI-Augmented Analyst",
+      "practice": "Build a small set of approved questions with reference queries. Include an ambiguous definition and a case that requires denying access. Compare where an AI answer is correct, misleading or should decline.",
+      "session": "Session 6 · Analytics and BI in the AI era"
     }
   ],
   "questions": [
     {
-      "id": "b1",
+      "id": "order-revenue",
+      "dimension": "technical",
+      "title": "Revenue across categories",
+      "scenario": "Finance reports €1,000 in settled payments for an order with two cards and three items across two categories. The category dashboard needs settled revenue allocated in proportion to item value before discounts. The grand total must include orders without eligible items.",
+      "prompt": "How would you build the category totals?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Sum payments by order and allocate across category line values. Exclude orders without eligible items and show their count next to the chart.",
+          "points": 2,
+          "rationale": "The allocation works where item values exist. Counting excluded orders does not reconcile their payment value to Finance."
+        },
+        {
+          "id": "b",
+          "text": "Sum payments by order and assign each order to its highest-value category. Put orders without eligible items in an unallocated category.",
+          "points": 1,
+          "rationale": "This preserves the total but attributes the whole payment to one category, which changes the requested metric."
+        },
+        {
+          "id": "c",
+          "text": "Sum payments by order. Allocate by each category's share of eligible item value, retain unallocated orders, and reconcile with the Finance total.",
+          "points": 3,
+          "rationale": "This preserves payment grain before allocating, follows the stated rule, and reconciles eligibility exceptions."
+        },
+        {
+          "id": "d",
+          "text": "Aggregate payments and line values by order and category after the detail join. Deduplicate identical payment amounts within each category.",
+          "points": 0,
+          "rationale": "Equal payment amounts can be legitimate. Deduplicating by amount also leaves the same payment counted across multiple categories."
+        }
+      ]
+    },
+    {
+      "id": "late-corrections",
+      "dimension": "architecture",
+      "title": "Late changes in a daily mart",
+      "scenario": "A daily customer sales mart rebuilds the last seven order dates. A source change feed can modify the customer, order date, or amount on a sale from months ago. The full history takes six hours to rebuild, and the dashboard needs a reliable result each morning.",
+      "prompt": "Which production change would you propose?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Extend the rebuild to 30 days and alert on older corrections so the on-call analyst can patch the dashboard.",
+          "points": 0,
+          "rationale": "A larger window reduces misses. Manual dashboard patches still leave the shared data product inconsistent."
+        },
+        {
+          "id": "b",
+          "text": "Identify changed orders from the feed and rebuild their current date and customer partitions. Compare results with source totals after each run.",
+          "points": 2,
+          "rationale": "This handles old changes to values. Moving an order also makes the previous date and customer combination stale."
+        },
+        {
+          "id": "c",
+          "text": "Switch the mart to nightly full refresh and serve yesterday's result if the run misses the delivery window.",
+          "points": 1,
+          "rationale": "This simplifies correctness but does not fit the morning freshness requirement when full rebuilds overrun."
+        },
+        {
+          "id": "d",
+          "text": "Rebuild old and new partitions touched by the feed from current order truth. Verify that replay leaves totals unchanged.",
+          "points": 3,
+          "rationale": "This covers records moving between partitions and corrects old activity without rebuilding unaffected history."
+        }
+      ]
+    },
+    {
+      "id": "sales-decline",
       "dimension": "business",
-      "topics": [
-        "Business thinking"
-      ],
-      "title": "A win on the wrong metric",
-      "prompt": "A checkout test randomly assigns visitors to the old or new checkout. The new checkout produces 6% more completed orders.\n\nBefore the test, the team agreed to judge success by profit per visitor, including visitors who buy nothing. Here, profit means sales revenue minus the costs of fulfilling those sales and any refunds.\n\nThe current data suggests profit per visitor is 2% lower. That is only an estimate from a limited sample. The uncertainty range runs from an 8% decrease to a 4% increase, so the true effect could be a loss or a gain.\n\nSome refunds have not arrived yet. No agreed safety limit has been reached, and the test is allowed to continue. Leadership asks whether to launch the new checkout for everyone today. What should you recommend?",
+      "title": "Sales fell 15%",
+      "scenario": "The Commercial Director wants to restart a campaign tomorrow because 'sales fell 15%'. The order system changed on the same day the campaign ended. Finance tracks settled sales, while Commercial tracks booked sales. You have two hours to prepare for the spending decision.",
+      "prompt": "How would you spend those two hours?",
       "options": [
         {
           "id": "a",
-          "text": "Launch it for everyone because more orders were completed. Check profit once all refunds are known.",
-          "reason": "More orders do not necessarily mean more profit. The agreed goal includes costs and refunds."
+          "text": "Reconcile booked and settled sales with source records before and after the system change. Ask to defer the spend decision until the campaign analysis is complete.",
+          "points": 2,
+          "rationale": "Reconciliation establishes what moved. A blanket delay omits reversible options or evidence that would support tomorrow's decision."
         },
         {
           "id": "b",
-          "text": "Keep the test running within the agreed limits to gather clearer profit and refund data. Do not call it a profit improvement yet.",
-          "reason": "The current evidence allows both a loss and a gain. More refund data and observations are needed before claiming success, and the test can safely continue within its agreed limits."
+          "text": "Compare revenue from channels that used the campaign with revenue from other channels. Use declining channels to decide where to restore the budget.",
+          "points": 0,
+          "rationale": "Channel selection and the system change can both drive the observed difference. The comparison cannot justify campaign allocation yet."
         },
         {
           "id": "c",
-          "text": "Stop the test permanently because the estimated 2% profit decrease proves the new checkout harms the business.",
-          "reason": "The 2% decrease is an estimate, not proof of a loss. The uncertainty range also includes a possible gain."
+          "text": "Agree on the decision metric, reconcile comparable orders across the cutover, and present what changed together with evidence that would justify a limited restart.",
+          "points": 3,
+          "rationale": "This validates the decision metric and turns unresolved causality into a concrete decision threshold."
         },
         {
           "id": "d",
-          "text": "Compare profit only among people who bought something. Leave out visitors who placed no order.",
-          "reason": "The checkout can change who makes a purchase. Looking only at buyers changes the comparison and excludes visitors included in the agreed success measure."
+          "text": "Use closed Finance numbers and split the decline into customer volume, order frequency, and value per order. Recommend a restart if volume explains most of the decline.",
+          "points": 1,
+          "rationale": "The decomposition is useful once the periods are comparable. A volume decline alone cannot identify campaign impact."
         }
-      ],
-      "correct": "b"
+      ]
     },
     {
-      "id": "b2",
+      "id": "two-revenue-definitions",
+      "dimension": "governance",
+      "title": "One label for two different numbers",
+      "scenario": "Finance publishes gross revenue at order grain including freight. Category managers use item value excluding freight because some orders span categories. Both reports are correct for their stated purposes, but dashboards display both metrics as 'Gross Revenue'.",
+      "prompt": "What should change in the shared analytics layer?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Make the Finance calculation the default everywhere and show an information icon where category totals cannot reconcile.",
+          "points": 0,
+          "rationale": "Using one label sounds simpler. The Finance measure has no category attribution rule and would still be misleading at category grain."
+        },
+        {
+          "id": "b",
+          "text": "Name both metrics with their grain, freight rules and owners. Migrate misleading labels and document the reconciliation bridge.",
+          "points": 3,
+          "rationale": "Separate definitions preserve both decisions. Naming the grain and comparison rules prevents a false disagreement."
+        },
+        {
+          "id": "c",
+          "text": "Rename the category measure and add the formula to that dashboard. Leave the existing Finance metric untouched so financial reports remain stable.",
+          "points": 2,
+          "rationale": "This improves current dashboards. A dashboard-only fix leaves other consumers and future products without a shared definition."
+        },
+        {
+          "id": "d",
+          "text": "Keep a single metric in the catalog with two permitted implementations. Ask each report owner to record which implementation it uses.",
+          "points": 1,
+          "rationale": "Recording variants helps audits, but the same metric label remains ambiguous when reports are compared or reused."
+        }
+      ]
+    },
+    {
+      "id": "on-time-briefing",
+      "dimension": "communication",
+      "title": "One slide before the carrier decision",
+      "scenario": "On-time delivery fell four points. A route cut shows most lost deliveries on two lanes, both affected by weather and a carrier schedule change. Rerouting has a cost. The COO has five minutes to decide what to do for the next seven days.",
+      "prompt": "What would you lead with?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Lead with the concentration on two lanes, show the affected volume and plausible causes, and ask the COO to choose a response.",
+          "points": 2,
+          "rationale": "This clarifies the evidence but leaves the decision-maker to infer the cost and trigger for each response during a short meeting."
+        },
+        {
+          "id": "b",
+          "text": "Lead with the overall four-point drop and request an immediate carrier switch on both lanes. Put route-level evidence in the appendix.",
+          "points": 0,
+          "rationale": "The headline hides concentration and uncertainty. A switch may commit more cost than the evidence supports."
+        },
+        {
+          "id": "c",
+          "text": "Lead with the breakdown of weather and schedule changes. Ask Operations to investigate attribution before discussing next week's rerouting.",
+          "points": 1,
+          "rationale": "Attribution can inform a lasting fix. Waiting for it leaves the near-term service decision unanswered."
+        },
+        {
+          "id": "d",
+          "text": "Lead with the two affected lanes and a seven-day rerouting option with a cost ceiling. State the competing explanations and agree on the service trigger for stopping.",
+          "points": 3,
+          "rationale": "A bounded, reversible proposal addresses the immediate decision. Clear uncertainty and a stopping rule let the owner revisit it."
+        }
+      ]
+    },
+    {
+      "id": "ai-join",
+      "dimension": "ai",
+      "title": "Plausible SQL, plausible total",
+      "scenario": "A text-to-SQL assistant answers 'Which categories drive the most settled revenue?' by joining payments to items on order ID. Its overall total is within 1% of the dashboard, but orders can have multiple items and payment methods. The category split will inform a seller event.",
+      "prompt": "What is the strongest release check?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Compare its SQL with the governed allocation rule. Test orders with multiple items and payment methods, then reconcile category results against an independent reference.",
+          "points": 3,
+          "rationale": "Overall agreement can hide offsetting errors. Known edge cases reveal fan-out and the reference checks the intended category definition."
+        },
+        {
+          "id": "b",
+          "text": "Give the assistant the schema and the existing dashboard total, ask it to audit the join, and release if the revised total stays within 1%.",
+          "points": 1,
+          "rationale": "More context can improve the query. A close grand total still does not validate its join cardinality or category attribution."
+        },
+        {
+          "id": "c",
+          "text": "Have an analyst recreate three category totals independently and compare them with the AI answer, including the largest category and two small ones.",
+          "points": 2,
+          "rationale": "Independent checks provide real evidence. Category samples are weaker than targeting the known many-to-many edge cases and the business allocation rule."
+        },
+        {
+          "id": "d",
+          "text": "Use the rankings as directional because the total is close. Add a caveat about AI-generated SQL and verify after the event.",
+          "points": 0,
+          "rationale": "A plausible total and a caveat do not establish that the categories are ranked correctly for the decision."
+        }
+      ]
+    },
+    {
+      "id": "delivery-mix",
+      "dimension": "technical",
+      "title": "The slower delivery that got faster",
+      "scenario": "An online marketplace reports a rise in average delivery time from 3.8 to 4.2 days. Every tracked region improved within two service tiers. Demand shifted sharply to the slower tier, and two depots were added this month.",
+      "prompt": "Which calculation best tests how much the service mix explains?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Average the regional changes equally and compare the result with the headline change.",
+          "points": 1,
+          "rationale": "Equal weighting describes a typical region. It does not isolate a change in shipment mix across regions and service tiers."
+        },
+        {
+          "id": "b",
+          "text": "Reweight comparable region and tier pairs to last month's shipment shares. Contrast with the observed change and separate new depots.",
+          "points": 3,
+          "rationale": "Fixing the weights isolates within-group change for a common population. Separating new depots makes the comparison boundary visible."
+        },
+        {
+          "id": "c",
+          "text": "Recompute the median across all shipments. If that rises too, attribute the increase to broadly slower deliveries.",
+          "points": 0,
+          "rationale": "The median can move when shipment mix changes. It does not establish a slowdown within comparable groups."
+        },
+        {
+          "id": "d",
+          "text": "Hold last month's service-tier shares fixed and list the two new depots separately. Compare the weighted tiers with the headline result.",
+          "points": 2,
+          "rationale": "This addresses the main observed mix shift but leaves changes in regional representation inside each tier."
+        }
+      ]
+    },
+    {
+      "id": "customer-history",
+      "dimension": "architecture",
+      "title": "The region at the time of sale",
+      "scenario": "A marketplace needs both current customer region and the region at order time. Customers can move regions. The source sends corrections to past effective dates, and the order fact is already used by several dashboards.",
+      "prompt": "How would you add the historical view safely?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Resolve all regions at order time, write them directly to the order fact, and keep current region in a separate customer table.",
+          "points": 2,
+          "rationale": "The two semantics are distinct. A correction still needs a defined way to find and rebuild every affected order."
+        },
+        {
+          "id": "b",
+          "text": "Use tested region validity intervals to assign order-time regions. Keep current region separate and reprocess orders affected by corrected intervals.",
+          "points": 3,
+          "rationale": "Effective dates preserve the historical meaning and bound the impact of corrections. A separate current view can derive from the same history."
+        },
+        {
+          "id": "c",
+          "text": "Keep monthly snapshots of customer regions and join each order to the snapshot for its purchase month.",
+          "points": 1,
+          "rationale": "This gives a reproducible approximation, but a mid-month move can assign orders to the wrong region."
+        },
+        {
+          "id": "d",
+          "text": "Use the latest region on the shared order fact and archive monthly dashboard exports, so users can retrieve old numbers.",
+          "points": 0,
+          "rationale": "Old exports preserve earlier presentation. New analyses still cannot recover the region at the time of sale."
+        }
+      ]
+    },
+    {
+      "id": "promotion-economics",
       "dimension": "business",
-      "topics": [
-        "Business thinking",
-        "Stakeholder management"
-      ],
-      "title": "One analyst, two deadlines",
-      "prompt": "Sales wants a dashboard showing which customer accounts have renewed. Finance wants a renewal forecast checked against its financial records. Both are due Friday, but you only have time to deliver one. The teams also disagree about what counts as a renewal. Both say their request is an executive priority. Neither has explained what decision they will make using your work. What should you do first?",
+      "title": "A promotion that may cost the marketplace",
+      "scenario": "In a randomized pilot, a free-shipping offer lifts orders by 8% but reduces verified contribution per eligible visitor by 3% on the measured pilot horizon. New buyers order more than returning buyers, and repeat purchasing after the offer remains unknown. The next rollout can be capped.",
+      "prompt": "What would you recommend to the owner of the promotion budget?",
       "options": [
         {
           "id": "a",
-          "text": "Build one dashboard with both renewal definitions and let each team choose its view.",
-          "reason": "Two definitions may ultimately be valid, but building before establishing the decisions does not resolve the capacity conflict."
+          "text": "Roll out to new buyers only. Their stronger order response makes them more likely to repay the discount over time.",
+          "points": 1,
+          "rationale": "Order response alone does not establish contribution for new buyers or predict whether repeat orders will repay the discount."
         },
         {
           "id": "b",
-          "text": "Do Finance’s work first because financial reporting should always take priority.",
-          "reason": "The scenario gives no agreed priority rule that places Finance ahead of Sales."
+          "text": "Do not expand the pilot until the current cohorts mature enough to estimate repeat profitability.",
+          "points": 2,
+          "rationale": "This protects current margin, but passive follow-up alone may not answer which budget or audience can pay back within a viable period."
         },
         {
           "id": "c",
-          "text": "Ask both teams what decision they need to make, what happens if it is delayed, and the minimum information they need. Agree the priority and owner, or take the conflict to the decision-maker.",
-          "reason": "This makes the competing decisions and costs visible before committing scarce capacity. Escalation then has a concrete tradeoff to resolve."
+          "text": "Keep the offer across the full market for one month. Use competitor response and gross sales to judge whether the discount is working.",
+          "points": 0,
+          "rationale": "The rollout spends more before resolving the observed loss. Gross sales can rise while contribution falls."
         },
         {
           "id": "d",
-          "text": "Split your time equally and send both teams an early draft without resolving the different definitions.",
-          "reason": "Equal time is not evidence of equal value and may leave both decisions unsupported."
+          "text": "Hold rollout. Run a capped follow-up with a payback window, contribution threshold, and holdout for repeat value.",
+          "points": 3,
+          "rationale": "This respects observed unit economics and defines the limited exposure and evidence needed to revisit the decision."
         }
-      ],
-      "correct": "c"
+      ]
     },
     {
-      "id": "m1",
-      "dimension": "modeling",
-      "topics": [
-        "Data modelling"
-      ],
-      "title": "Revenue that grows after a join",
-      "prompt": "You have three tables. orders has one row per order. order_lines has one row per item in an order. payments can contain several successful payments for one order. You need a report showing the value of ordered items and the cash actually collected, grouped by the month the order was placed. Unpaid orders must remain in the report, with zero cash collected. How should you combine the tables without counting amounts more than once?",
+      "id": "green-pipeline",
+      "dimension": "governance",
+      "title": "A green pipeline and missing orders",
+      "scenario": "The 8 a.m. executive release needs current order counts and settlement totals. Warehouse freshness, uniqueness, and null checks are green. An independent source control shows the largest payment processor is 12% short on settlement value, above the agreed 2% release tolerance. Orders reconcile independently.",
+      "prompt": "How would you handle the release?",
       "options": [
         {
           "id": "a",
-          "text": "Inner join all three tables as they are, then add up the amounts by order month.",
-          "reason": "Multiple items and multiple payments create repeated combinations. An inner join also removes unpaid orders."
+          "text": "Keep the whole current pack pending and alert the pipeline owner. Release it once the settlement difference is below tolerance.",
+          "points": 2,
+          "rationale": "This protects the unreliable amount. The separately validated order counts are available for the meeting and need not be held with settlements."
         },
         {
           "id": "b",
-          "text": "Left join the item and payment rows to orders, then sum only distinct monetary amounts.",
-          "reason": "Different items or payments can have the same value. Summing distinct amounts would incorrectly count those equal values only once."
+          "text": "Use the last verified settlement number beside current orders and label the date clearly. Let the director decide whether to use the combination.",
+          "points": 1,
+          "rationale": "Each number can be labeled accurately. Presenting daily indicators from different periods together still invites an inconsistent interpretation."
         },
         {
           "id": "c",
-          "text": "Join the item rows to the payment rows, then divide each total by the number of joined rows.",
-          "reason": "Items and payments may be repeated different numbers of times. A single row-count adjustment does not reliably fix both totals."
+          "text": "Release order counts and withhold settlements until the processor reconciles. Notify the owner and gate future releases on source reconciliation.",
+          "points": 3,
+          "rationale": "This preserves usable evidence and acts on the agreed tolerance. A release check catches the same failure when technical health stays green."
         },
         {
           "id": "d",
-          "text": "First total the items and payments separately to one row per order. Left join both totals to orders, treat missing payments as zero, then total by order month.",
-          "reason": "Each joined table now has one row per order, so the amounts do not multiply. Left joins keep unpaid orders in the report."
+          "text": "Publish on schedule with a warning and include the discrepancy in the incident backlog. Technical checks have met their release conditions.",
+          "points": 0,
+          "rationale": "The independent financial control already exceeds the agreed tolerance. A warning does not make the number eligible for release."
         }
-      ],
-      "correct": "d"
+      ]
     },
     {
-      "id": "m2",
-      "dimension": "modeling",
-      "topics": [
-        "Architecture",
-        "Data modelling"
-      ],
-      "title": "Which customer segment applied at the time?",
-      "prompt": "Leadership wants yesterday’s revenue grouped by the customer’s segment when each order was placed. Customers can move between segments. The source keeps a reliable history showing when each segment change took effect. The daily batch already finishes before the report is needed each morning. The team has little time to maintain extra systems. Which design should you choose first?",
-      "options": [
-        {
-          "id": "a",
-          "text": "Keep the dated segment history and match each order to the segment that applied on its order date. Use the existing daily batch.",
-          "reason": "The history lets you find the segment that applied at the time of each order. The existing batch already meets the deadline. Check that date ranges do not overlap."
-        },
-        {
-          "id": "b",
-          "text": "Match every order to the customer’s current segment and save a copy of the final dashboard each month.",
-          "reason": "Today’s segment may differ from the segment at the time of purchase. Monthly dashboard copies do not recover that missing detail."
-        },
-        {
-          "id": "c",
-          "text": "Move all sources to real-time streaming because accurate historical reporting requires it.",
-          "reason": "Accurate history needs the right dates and stored changes. Streaming is not required when the daily batch meets the deadline."
-        },
-        {
-          "id": "d",
-          "text": "Update every old order with the customer’s latest segment each day.",
-          "reason": "Replacing old segments with current ones loses the historical context the report needs."
-        }
-      ],
-      "correct": "a"
-    },
-    {
-      "id": "e1",
-      "dimension": "engineering",
-      "topics": [
-        "Git",
-        "Testing"
-      ],
-      "title": "Fixing a change your team has already pulled",
-      "prompt": "A deployed Git commit changed a revenue filter and now leaves out valid revenue. It was a normal commit, not a merge commit. Two later commits contain useful, unrelated changes that do not depend on the broken filter. Teammates have already pulled the shared branch. How should you fix the problem?",
-      "options": [
-        {
-          "id": "a",
-          "text": "Reset the shared branch to before the bad commit and force-push it.",
-          "reason": "This rewrites history others already use and removes the later valid changes."
-        },
-        {
-          "id": "b",
-          "text": "Revert only the bad commit on a new branch. Add a test for the missing revenue, then review and deploy the fix through the team’s incident process.",
-          "reason": "A revert adds a new commit that undoes the bad change without rewriting shared history. The test checks that the missing revenue is restored."
-        },
-        {
-          "id": "c",
-          "text": "Revert all three commits to return to the state before the problem.",
-          "reason": "The later changes are independent and valid. Undoing them adds unnecessary risk."
-        },
-        {
-          "id": "d",
-          "text": "Change the production query directly and leave the repository unchanged until the next planned release.",
-          "reason": "The code in production would no longer match the repository. A later deployment could bring the problem back."
-        }
-      ],
-      "correct": "b"
-    },
-    {
-      "id": "e2",
-      "dimension": "engineering",
-      "topics": [
-        "dbt",
-        "Testing"
-      ],
-      "title": "A dbt model that misses corrected orders",
-      "prompt": "A dbt incremental model updates an orders table without rebuilding it from scratch. It uses merge with order_id as the unique key, so an incoming row can update the same order. But it only reads orders created after the newest order already in the table, using order_created_at. An order can be corrected months after it was created. The source always changes updated_at when a correction happens and makes the corrected row available promptly. How should you make sure the model picks up these corrections?",
-      "options": [
-        {
-          "id": "a",
-          "text": "Keep the creation-date filter and add a test that order_id is never empty.",
-          "reason": "A key check cannot recover corrected orders that the creation-date filter never reads."
-        },
-        {
-          "id": "b",
-          "text": "Keep the filter but use both order_id and updated_at as the unique key.",
-          "reason": "The filter still misses old corrections. A key containing updated_at would also treat different versions as different records instead of updating the same order."
-        },
-        {
-          "id": "c",
-          "text": "Read rows using updated_at, including a short overlap with the previous run. Keep the latest row per order and merge by order_id. Test an old corrected order and check that rerunning does not create duplicates.",
-          "reason": "The update date identifies changed orders even if they were created months ago. Overlap helps cover the run boundary, keeping the latest row avoids duplicates, and the tests check both correction and repeatability."
-        },
-        {
-          "id": "d",
-          "text": "Read orders created in the last seven days and check that order_id values are unique afterward.",
-          "reason": "An order created months ago is still outside this window, even if it was corrected today."
-        }
-      ],
-      "correct": "c"
-    },
-    {
-      "id": "t1",
-      "dimension": "trust",
-      "topics": [
-        "Data quality",
-        "Testing"
-      ],
-      "title": "The tests pass, but revenue drops",
-      "prompt": "After a source-system update, reported revenue falls by 18%. Tests confirm that the data is up to date, key values are unique, and required fields are not empty. The source now allows a new payment status called “settled”. Your report still includes only “paid”. Before telling leadership that the business has declined, what should you check?",
-      "options": [
-        {
-          "id": "a",
-          "text": "Compare source and report totals for each status against the agreed revenue definition. Measure the excluded “settled” amounts and add a test that catches the confirmed reporting error.",
-          "reason": "This checks whether the new status explains the difference and whether those payments should count as revenue. The business definition must guide the correction."
-        },
-        {
-          "id": "b",
-          "text": "Rerun the freshness and uniqueness tests with stricter limits.",
-          "reason": "These tests already passed and do not check which payment statuses should count as revenue."
-        },
-        {
-          "id": "c",
-          "text": "Immediately count every “settled” payment as revenue because it is a valid source status.",
-          "reason": "A status being allowed by the source does not automatically mean it belongs in revenue."
-        },
-        {
-          "id": "d",
-          "text": "Accept the decline as real because the existing data tests passed.",
-          "reason": "Data can be timely and complete while the report still applies the wrong business rules."
-        }
-      ],
-      "correct": "a"
-    },
-    {
-      "id": "t2",
-      "dimension": "trust",
-      "topics": [
-        "Governance",
-        "Semantic layers"
-      ],
-      "title": "One name, two revenue definitions",
-      "prompt": "Sales and Finance both report a metric called “revenue” in different BI tools. Sales uses the date an order was booked and its gross value. Finance uses the date revenue is recognized in the accounts and its net value. Both measures support valid business decisions. You are adding a semantic layer, a shared place to define metrics for reporting tools. How should you handle these two measures?",
-      "options": [
-        {
-          "id": "a",
-          "text": "Use Finance’s formula for both dashboards and keep the name “revenue”.",
-          "reason": "The Sales measure still supports a valid decision. Silently replacing it changes what its users are seeing."
-        },
-        {
-          "id": "b",
-          "text": "Store both formulas in the semantic layer but keep the same display name for both.",
-          "reason": "Putting formulas in one place does not remove confusion if different measures still have the same name."
-        },
-        {
-          "id": "c",
-          "text": "Average the two values to create a compromise measure for the whole company.",
-          "reason": "An average of two different business measures has no agreed meaning here."
-        },
-        {
-          "id": "d",
-          "text": "Give each measure a clear name. Agree what it counts, which dates and exclusions apply, who owns it, and what decisions it supports. Publish both definitions and check dashboards as they switch to them.",
-          "reason": "Clear names, definitions, and owners preserve both valid uses. Checking each dashboard during the change helps prevent unexpected differences."
-        }
-      ],
-      "correct": "d"
-    },
-    {
-      "id": "c1",
+      "id": "twenty-five-kpis",
       "dimension": "communication",
-      "topics": [
-        "Storytelling",
-        "Business thinking"
-      ],
-      "title": "What can you honestly claim?",
-      "prompt": "A report shows that customers who joined a campaign spent 20% more than those who did not. But those customers also spent more before the campaign. Customers were not randomly assigned, and you do not yet have a reliable way to account for that earlier difference. Leadership wants to know whether to fund a wider campaign. Which message and next step best fit the evidence?",
+      "title": "The 25-metric request",
+      "scenario": "Marketing wants a board-ready dashboard with 25 KPIs by Friday. The sponsor says the board will decide whether to shift acquisition spend, then adds that the same dashboard should serve the weekly campaign team. You can produce one well-checked view this week.",
+      "prompt": "How do you respond to the sponsor?",
       "options": [
         {
           "id": "a",
-          "text": "“The campaign increased spending by 20%.” Recommend a wider launch and put the study’s limitations in the appendix.",
-          "reason": "The groups were different before the campaign. The 20% difference does not show how much the campaign caused."
+          "text": "Ask the sponsor to rank all 25 KPIs, then build as many from the top of the list as the deadline allows.",
+          "points": 1,
+          "rationale": "Ranking reduces scope. The first items may still fail to support the board decision or fit the board audience."
         },
         {
           "id": "b",
-          "text": "“Participants spent more, but we do not yet know how much the campaign caused.” Recommend a limited randomized test and agree what result would justify more funding.",
-          "reason": "This states what the data shows without claiming an unproven cause. A randomized test can give leadership better evidence for the funding decision."
+          "text": "Agree on evidence for the spend decision and scope the board view to it. Assign separate ownership for the weekly view.",
+          "points": 3,
+          "rationale": "This clarifies the immediate deliverable and makes the competing audience needs explicit before work starts."
         },
         {
           "id": "c",
-          "text": "“The campaign has no effect.” Stop funding because the comparison is unfair.",
-          "reason": "An unfair comparison does not prove the campaign had no effect. It means the effect is still unclear."
+          "text": "Show a lightweight prototype with a board summary and a campaign drill-down. Ask the sponsor to decide which part you should finish.",
+          "points": 2,
+          "rationale": "A prototype makes the trade-off concrete. It uses scarce review time before pinning down what evidence the board needs."
         },
         {
           "id": "d",
-          "text": "“Participants spent 20% more.” Show the raw numbers without a recommendation.",
-          "reason": "Without explaining the earlier difference between the groups, even this factual headline could mislead the funding decision."
+          "text": "Build one page containing every available KPI with minimal validation. Use Friday's discussion to decide which metrics need further work.",
+          "points": 0,
+          "rationale": "A board decision based on partially checked measures creates avoidable risk. The weekly workflow still has no agreed purpose."
         }
-      ],
-      "correct": "b"
+      ]
     },
     {
-      "id": "c2",
-      "dimension": "communication",
-      "topics": [
-        "AI",
-        "Governance",
-        "Semantic layers"
-      ],
-      "title": "Checking a convincing AI answer",
-      "prompt": "An approved AI assistant writes SQL that runs successfully and explains why profit margin fell in a region. But it does not say how it calculated “margin”. It also joins orders directly to a customer-address table that keeps several old addresses for each customer. What should you do before sharing the explanation with leadership?",
+      "id": "ai-dashboard",
+      "dimension": "ai",
+      "title": "An AI-built dashboard with a hidden change",
+      "scenario": "A copilot adds a customer lifetime value chart to a shared workbook. It compiles and looks right. To resolve a join error it replaces the durable customer key with the buyer ID printed on each order. Repeat customers can receive a different buyer ID per order.",
+      "prompt": "What is your acceptance test before replacing the shared workbook?",
       "options": [
         {
           "id": "a",
-          "text": "Confirm that the SQL runs and ask the same assistant how confident it is.",
-          "reason": "SQL can run successfully while using the wrong calculation or counting an order several times."
+          "text": "Review the workbook diff and match top-line customer lifetime value to the governed mart. Revert any broad formatting changes.",
+          "points": 2,
+          "rationale": "Reviewing the diff and source metric helps, but portfolio totals may stay stable even when repeat customers get split."
         },
         {
           "id": "b",
-          "text": "Remove customer identifiers and share only the regional totals.",
-          "reason": "Removing identifiers does not correct an incorrect metric or repeated amounts from the join."
+          "text": "Check the chart against the old workbook on a recent month and publish if both are close. Use the same filter to make the comparison fair.",
+          "points": 0,
+          "rationale": "A recent month can contain mostly one-order buyers and miss the identity error. Close summaries do not establish correct segmentation."
         },
         {
           "id": "c",
-          "text": "Check the agreed margin definition, make sure each order matches the right historical address without being counted twice, compare totals with trusted reports, and check the evidence for the claimed cause.",
-          "reason": "These checks address the unclear metric and the risk of repeated or wrongly assigned orders. The explanation also needs evidence that supports its claim about the cause."
+          "text": "Prompt the copilot to justify its customer key from the available field descriptions. Have a second model review the explanation.",
+          "points": 1,
+          "rationale": "The descriptions may clarify the model choice. Agreement between models is not evidence that the workbook groups real records correctly."
         },
         {
           "id": "d",
-          "text": "Ask another AI model to rewrite the explanation and publish it if both models agree.",
-          "reason": "Two models agreeing does not verify the metric, the join, or the reason for the decline."
+          "text": "Inspect the diff. Test a repeat buyer spanning buyer IDs and reconcile customer counts and lifetime value tiers to the mart.",
+          "points": 3,
+          "rationale": "The repeat-buyer fixture exposes the specific regression. Reconciling counts and tiers checks the distribution the workbook needs to preserve."
         }
-      ],
-      "correct": "c"
+      ]
+    },
+    {
+      "id": "refund-window",
+      "dimension": "technical",
+      "title": "A return rate before the window closes",
+      "scenario": "A policy trial started ten days ago. Orders shipped this week show a lower return rate, and customers have 30 days after delivery to open a return. Deliveries arrive one to seven days after shipping. The team needs an interim read by noon.",
+      "prompt": "What can you defend today?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Compare returns at equal days since delivery for both trial and comparison. Report cohort coverage now and wait for maturity to publish 30-day rates.",
+          "points": 3,
+          "rationale": "Aligning time at risk gives an interpretable early signal. Cohort coverage shows who has had the chance to contribute."
+        },
+        {
+          "id": "b",
+          "text": "Compare refunds processed per shipment in the same seven calendar days on each side. Processing timestamps are the most complete event feed.",
+          "points": 0,
+          "rationale": "Processing dates include an operational lag and can refer to shipments outside the comparison period."
+        },
+        {
+          "id": "c",
+          "text": "Compare returns after three days since shipment and split by shipping service. Label it an early proxy and report the 30-day result later.",
+          "points": 2,
+          "rationale": "A fixed shipment horizon improves comparability. Customers still have unequal exposure because the policy clock starts at delivery."
+        },
+        {
+          "id": "d",
+          "text": "Estimate the final rate by applying the historical ratio of early to late returns. Use observed trial results where the ratio tracks well.",
+          "points": 1,
+          "rationale": "The policy could change when people return items. A historical adjustment can inform a sensitivity check, but its assumptions are untested under the trial."
+        }
+      ]
+    },
+    {
+      "id": "refresh-boundaries",
+      "dimension": "architecture",
+      "title": "Five minutes for one decision",
+      "scenario": "Fulfilment needs alerts within five minutes when orders risk missing dispatch. Finance's reconciled daily sales pack can lag until 9 a.m. Both use the same order source. The overnight warehouse already meets Finance's deadline and the team can operate only one new workload.",
+      "prompt": "What would you build first?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Build a small change-fed dispatch view on order events with freshness and replay checks. Keep the daily reconciliation on the current warehouse path.",
+          "points": 3,
+          "rationale": "The new workload serves the specific operational decision. It avoids putting the daily financial product on an unnecessary five-minute schedule."
+        },
+        {
+          "id": "b",
+          "text": "Refresh the current reporting marts every five minutes during dispatch hours so both teams can work from one set of models.",
+          "points": 1,
+          "rationale": "One set of models helps consistency. The existing reconciled path has no demonstrated ability to meet the operational latency or workload budget."
+        },
+        {
+          "id": "c",
+          "text": "Point the existing BI charts at the order system with a five-minute cache. Add indexes if dispatch traffic grows.",
+          "points": 0,
+          "rationale": "A chart cache is not an alerting or replay mechanism. Serving the traffic from the transactional system also introduces a new production dependency."
+        },
+        {
+          "id": "d",
+          "text": "Create a version of the sales mart with only fulfilment columns and rebuild it every five minutes during dispatch.",
+          "points": 2,
+          "rationale": "A narrow model limits scope. A full rebuild at this frequency still needs a proven window and a plan for missed or duplicate alerts."
+        }
+      ]
+    },
+    {
+      "id": "approval-friction",
+      "dimension": "business",
+      "title": "Fraud losses fell and approvals dropped",
+      "scenario": "A marketplace makes its risk rules stricter. Recorded fraud loss drops €30,000 a month, approvals fall four points, and rejection is concentrated among first-time buyers. Chargebacks arrive up to 60 days later. The CFO wants to decide whether to keep the rule.",
+      "prompt": "What analysis should guide the decision?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Sample or test affected risk bands. Compare lost margin from false declines with mature fraud savings by buyer cohort.",
+          "points": 3,
+          "rationale": "This puts the benefits and the cost of false declines on the same decision basis and allows for chargeback lag."
+        },
+        {
+          "id": "b",
+          "text": "Weight observed fraud losses by transaction volume and keep the rule if the fraud rate and absolute loss both improved.",
+          "points": 0,
+          "rationale": "Both measures concern approved transactions. They leave out legitimate sales lost to rejection and immature losses."
+        },
+        {
+          "id": "c",
+          "text": "Use rejection rate and customer complaints as guardrails. Keep the rule if complaints stay below the agreed threshold.",
+          "points": 1,
+          "rationale": "Complaints can flag a problem but capture only a subset of lost buyers. They do not value lost margin or delayed fraud."
+        },
+        {
+          "id": "d",
+          "text": "Build a range of plausible lost margin and mature fraud savings using historical baselines. Make a provisional decision at the conservative end of the range.",
+          "points": 2,
+          "rationale": "This makes uncertainty useful. Historical baselines may still miss the changed composition of rejected buyers, where targeted evidence is available."
+        }
+      ]
+    },
+    {
+      "id": "catalog-access",
+      "dimension": "governance",
+      "title": "A catalog entry everyone can see",
+      "scenario": "Support needs category-level delivery performance. The nearest catalog entry points to a table with full addresses and customer order histories. The team is allowed to see category totals, and the next business review is in two days.",
+      "prompt": "What would you arrange with the data owner?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Publish a tested category aggregate with a named owner. Verify Support can use it without accessing order records.",
+          "points": 3,
+          "rationale": "A governed aggregate matches the approved purpose and leaves access enforcement at the data boundary."
+        },
+        {
+          "id": "b",
+          "text": "Create a private BI collection with a category chart backed by a restricted dataset. Disable detail and export access and check the audience settings.",
+          "points": 2,
+          "rationale": "A correctly restricted BI surface can meet the deadline. The reusable data product and its documented ownership would still be missing."
+        },
+        {
+          "id": "c",
+          "text": "Give the Support lead read access to a masked copy and ask them to share screenshots of category totals.",
+          "points": 0,
+          "rationale": "Masking one identifier can leave individuals recognizable from detailed order histories. Screenshots also bypass governed reuse."
+        },
+        {
+          "id": "d",
+          "text": "Have the owner deliver a category-level spreadsheet each week and keep the catalog link as a reference for questions.",
+          "points": 1,
+          "rationale": "An approved export can meet the immediate need. Manual delivery makes ownership, freshness, and definitions harder to enforce."
+        }
+      ]
+    },
+    {
+      "id": "monthly-briefing",
+      "dimension": "communication",
+      "title": "Correcting a number executives already saw",
+      "scenario": "Your renewal slide has been circulated. One regional export silently duplicated contracts, so the correct headline is 88%, down from the 91% shown. The overall renewal target is 90%. The leadership meeting starts in 20 minutes.",
+      "prompt": "What do you communicate before the meeting?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Replace the slide in the shared deck and wait for the sponsor to raise the number. The deck is the source executives will use in the meeting.",
+          "points": 0,
+          "rationale": "Earlier readers can keep using the old value. The change also crosses a decision threshold that the room needs to know about."
+        },
+        {
+          "id": "b",
+          "text": "Send the corrected number with an updated slide and explain the export issue. Complete a wider impact check after the meeting.",
+          "points": 2,
+          "rationale": "This corrects the number quickly. Explicitly stating the target implication and which outputs are still under review would make it actionable."
+        },
+        {
+          "id": "c",
+          "text": "Send the corrected slide to the original recipients. Flag the target miss and say when you'll confirm the impact on other dashboards.",
+          "points": 3,
+          "rationale": "This updates the people who may act on the earlier number and makes the decision impact, boundaries, and next check clear."
+        },
+        {
+          "id": "d",
+          "text": "Ask the sponsor to mark renewal as provisional. Send a full correction when every export and dashboard has been audited.",
+          "points": 1,
+          "rationale": "Flagging uncertainty helps. It withholds a verified correction and its decision impact until after the meeting."
+        }
+      ]
+    },
+    {
+      "id": "ai-evaluation",
+      "dimension": "ai",
+      "title": "An assistant that rarely admits ambiguity",
+      "scenario": "Your team pilots a self-service analytics assistant. Its answers are usually right on common questions. When users ask for 'active customers', it invents a time window even though several valid definitions exist. Directors want to expand free-form access next week.",
+      "prompt": "Which release criterion would you propose?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Limit the launch to a set of approved question templates and run each against a known answer after every model change.",
+          "points": 2,
+          "rationale": "This tests a narrower release. Free-form access also needs tests for clarification and unsupported requests."
+        },
+        {
+          "id": "b",
+          "text": "Test vetted questions for accuracy, clarification, and refusal. Require an analyst fallback for unresolved queries.",
+          "points": 3,
+          "rationale": "The test checks correctness and how the system behaves when evidence is insufficient. A fallback gives unresolved decisions a clear owner."
+        },
+        {
+          "id": "c",
+          "text": "Expand access if audited accuracy on common questions exceeds 95%. Show an AI disclosure next to generated answers.",
+          "points": 0,
+          "rationale": "An average among common prompts can hide systematic errors on ambiguous, high-impact requests."
+        },
+        {
+          "id": "d",
+          "text": "Update the prompt with the most common active-customer definition and ask users to rate answers during rollout.",
+          "points": 1,
+          "rationale": "A default can help when clearly appropriate. A rating cannot show that users noticed the assistant silently picked the wrong definition."
+        }
+      ]
     }
   ]
 }

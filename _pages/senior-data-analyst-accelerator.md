@@ -18,6 +18,7 @@ excerpt: "Eight live sessions connecting modern data workflows, AI, governance a
     <p>Connect the technical work with the decisions it supports. Work inside a real modern data platform and develop the confidence to explain how data, engineering, governance and business fit together.</p>
     <p>A guided programme for experienced analysts who want to take greater ownership of their work and progress towards more senior roles.</p>
     {% include accelerator-actions.html %}
+    <p><a class="btn btn--inverse" href="{{ '/senior-data-analyst-scorecard/' | relative_url }}">Take the free assessment</a></p>
     <p class="accelerator-fit-note">Considering your next step? A 15-minute conversation can help you decide whether the programme fits your goals.</p>
     {% include cohort-employers.html %}
 </div>

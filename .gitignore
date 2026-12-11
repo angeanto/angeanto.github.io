@@ -39,3 +39,7 @@ test/
 portfolio_samples/
 _recipes/
 kouvas/
+
+# Local assessment email service
+_assessment-worker/.dev.vars*
+_assessment-worker/.wrangler/
