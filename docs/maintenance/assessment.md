@@ -1,21 +1,45 @@
-# Senior Data Analyst Scorecard
+# Senior Data Analyst Assessment
 
-The implementation now lives on `codex/scorecard-current-design`, based on current site commit `1862f31`. The original assessment branch used the older September checkout; it remains untouched to preserve unrelated work. Use this branch/worktree for further assessment changes.
+Open `/senior-data-analyst-scorecard/` from the homepage or the Senior Data Analyst Accelerator page. The existing permalink, canonical URL and search exclusions stay in place. The first screen explains the assessment. Visitors answer one scenario at a time, review or edit any answer, then see their profile title. Visitors enter an email to receive the six scores, practice suggestions and full answer rubric.
 
-Route: `/senior-data-analyst-scorecard/`. The page inherits `assessment` → `single` → `default`, the current DataConscious masthead/footer and Poppins typography. `author_profile: false` removes the old author sidebar. Classes `wide`, `brand-page`, and `assessment-page` center an 880px reading column. Scoped `_sass/_assessment.scss` uses the current white, warm-neutral, and yellow palette, with readable 16px answer text and native accessible radio inputs. Navigation and other pages are unchanged.
+## Edit the question bank
 
-The ten questions and five equally weighted dimensions live in `_data/analyst_assessment.json`. Each best answer earns one point; unknown and incorrect choices earn zero. Scoring is deterministic, with no speed bonus or seniority classifications. Increment the question-bank version when changing question meaning or scoring. `core.js` validates stored state and scores answers; `scorecard.js` renders questions, review, learning guidance, printable explanations, and sharing.
+Edit [`_data/analyst_assessment.json`](../../_data/analyst_assessment.json). Questions appear in file order. Each has a stable ID, one dimension, a scenario, a decision prompt and four options. Each option has its own ID, visible text, points and a rationale. Use each integer from 0 to 3 exactly once within a question. Vary where the strongest option appears and keep the choices comparable in length and specificity.
 
-Every result places an Accelerator invitation directly below the overall score. Enrollment uses the shared `checkout_url` in `_data/accelerator.yml`; “Request a 15-minute call” opens the existing on-site `#interest` form; “Explore the programme” opens its overview. This is a call request, not an automatic calendar booking. No checkout or form is submitted by the assessment. Dimension scores and explanations are grouped in a collapsed disclosure. The learning selector, weekly exercise, and reading-resource section have been removed at the owner's request. Copy sharing no longer references a learning focus. Opt-in events distinguish enrollment, call, and exploration clicks; these do not imply completed purchases or bookings.
+For a typo, leave the version and IDs in place. If you change a scenario's meaning, option IDs, dimensions or scoring, increment the version and update the website and email service together. The browser starts a new attempt when the previous version no longer matches.
 
-Answers stay in browser localStorage (`dc-analyst-assessment`). Restart asks before replacing them; unavailable storage should not block completion. No email collection or backend is included. Answer keys are inspectable and scores are not verified credentials. Sharing copies an assessment invitation and the public assessment link; printing expands explanations.
+| Dimension | What the scenarios assess | Accelerator connection |
+| --- | --- | --- |
+| Technical & Analytical Thinking | Grain, point-in-time logic, inference and what can be estimated | Session 2, databases, SQL and data modeling |
+| Data Architecture & Engineering | Durable keys, replay and safe publication of corrected history | Sessions 2 and 3, modeling and analytics engineering |
+| Business Acumen & Strategy | KPI choice, commercial trade-offs and what the decision requires | Session 7, business thinking and strategy |
+| Data Governance & Quality | Reconciliation, release rules, definitions and ownership | Session 5, governance and data quality |
+| Communication & Stakeholder Management | Sequencing evidence, explaining uncertainty and decision ownership | Session 4, BI communication and executive insights |
+| AI & Modern Analytics | Semantic correctness, review of generated artifacts and evaluation before release | Session 6, analytics and BI in the AI era |
 
-The page is linked from the homepage Accelerator card, above a compact LinkedIn card. It remains omitted from navigation and sitemap, with `robots: noindex, follow`. Current site search and deployment indexing are disabled. The page disables default analytics and MailerLite loading; Google engagement events require optional consent (`dc-assessment-measurement`). Events contain version/question/dimension identifiers, not answer values or scores. Withdrawal reloads to unload the tag; this is not a site-wide consent system. Live Google delivery is not part of local testing.
+## Scoring and profiles
 
-Run `node docs/maintenance/assessment-test.cjs` (all 1,024 scoring combinations and malformed-state tests), syntax-check both JS files, then build with locked Ruby dependencies into a temporary directory. Test question navigation, review, saved state, zero/perfect scores, resource/Accelerator links, and narrow/desktop layouts. Human calibration of difficulty and completion time is still needed. The existing `.gitignore` already covers generated builds and dependencies; none are added to source control.
+Choices earn 0 to 3 points based on the trade-offs in each case. A 3 addresses the decision and its key constraint. A 2 makes useful progress but leaves a material gap. A 1 is plausible but misses the main risk or acts too early. A 0 gives the weakest response for the information available. The explanation on each choice names the specific gap.
 
-Validation for this revision: locked-dependency Jekyll build and doctor passed; all 1,024 scoring combinations and JS syntax passed. Browser checks confirmed the full question/review/result journey, learning resource and current Accelerator links, Poppins/16px answer styling, sidebar removal, and no horizontal overflow at 390px and 585px. Output checks confirmed noindex and sitemap exclusion. No deployment, external indexing, or live analytics events were performed.
+Three questions contribute to each dimension for a maximum of 9 points. All dimensions carry equal weight and scores are reported independently. There is no speed bonus. The highest-scoring dimension supplies the profile name. The names are The Technical Specialist, The Analytics Architect, The Business Strategist, The Data Steward, The Business Translator and The AI-Augmented Analyst. Top ties show a combined profile and list all co-leading dimensions. Six equal scores produce an even result. The lowest dimensions supply practice suggestions, including ties. Perfect scores receive a general practice suggestion.
 
-Conversion-flow revision: removed the learning-focus and weekly-exercise UI. Build, syntax, all scoring checks, and whitespace checks passed. Browser verification confirmed the three CTA destinations, ten explanations behind the disclosure, successful sharing without the removed selector, and no horizontal overflow at 390px. The checkout and call form were not submitted.
+These scores describe responses to a small set of scenarios. Use them for development conversations and practice. The rubric is editorial and has yet to be calibrated with participants.
 
-Version 1.1.0 clarifies all ten prompts, answer choices, and explanations without changing any question ID or correct-answer ID. Question one defines profit per visitor and explains the estimate and uncertainty range in plain language. Question and privacy copy has no semicolons. Radio controls and the privacy checkbox use explicit flex alignment, with text wrapped in spans to keep each control beside and vertically centered against its text. The version bump starts a fresh attempt rather than restoring answers to the previous wording.
+## Data and verification
+
+Answers and progress are kept in the current browser and keyed by question-bank version. The page uses choice weights to calculate the profile title locally. It excludes the rationales and practice text from the rendered quiz. The report service receives the email address, question-bank version and selected option IDs when a participant submits the form. Analytics is separately optional and off by default. It records engagement events without sending the email, answers, scores or profile.
+
+The email endpoint must be activated before publication. See [report delivery](../../_assessment-worker/README.md) for the sender, deployment, bot protection and inbox smoke test.
+
+Run these checks before opening the PR.
+
+```sh
+node --check assets/js/assessment/core.js
+node --check assets/js/assessment/scorecard.js
+node docs/maintenance/assessment-test.cjs
+node --test _assessment-worker/worker-test.mjs
+bundle exec jekyll doctor
+JEKYLL_ENV=production bundle exec jekyll build --baseurl "" --destination /tmp/dc-assessment-preview
+```
+
+Open both pages in a browser. Complete an attempt, edit a reviewed answer, verify that the results screen displays the profile title without the scores or rubric, and reload to verify resume. Check mobile layout, keyboard focus and the email flow separately. Keep temporary build output and local secrets untracked.

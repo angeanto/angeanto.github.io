@@ -1,28 +1,48 @@
-/* Deterministic scoring and strict, versioned browser-state validation. */
+/* Shared scoring and saved-attempt validation */
 (function (root) {
-  'use strict';
-  function score(data, answers) {
-    var dimensions = data.dimensions.map(function (dimension) {
-      var questions = data.questions.filter(function (q) { return q.dimension === dimension.id; });
-      return { id: dimension.id, correct: questions.filter(function (q) { return answers[q.id] === q.correct; }).length, total: questions.length };
-    });
-    var total = dimensions.reduce(function (sum, d) { return sum + d.correct; }, 0);
-    return { correct: total, total: data.questions.length, percent: Math.round(total / data.questions.length * 100), dimensions: dimensions };
+  function selectedOption(question, answers) {
+    return question.options.find(option => option.id === answers[question.id])
   }
+
+  function score(data, answers) {
+    const dimensions = data.dimensions.map(dimension => {
+      const questions = data.questions.filter(question => question.dimension === dimension.id)
+      const points = questions.reduce((sum, question) => sum + (selectedOption(question, answers)?.points ?? 0), 0)
+      const max = questions.length * 3
+
+      return {...dimension, points, max}
+    })
+    const highest = Math.max(...dimensions.map(dimension => dimension.points))
+    const lowest = Math.min(...dimensions.map(dimension => dimension.points))
+    const strongest = dimensions.filter(dimension => dimension.points === highest)
+    const priorities = dimensions.filter(dimension => dimension.points === lowest && dimension.points < dimension.max)
+    const profile = strongest.length === dimensions.length
+      ? 'Even scores across all six dimensions'
+      : strongest.length === 1 ? strongest[0].profile : 'Combined profile'
+
+    return {dimensions, strongest, priorities, profile}
+  }
+
   function restore(data, raw) {
     try {
-      var state = JSON.parse(raw);
-      if (!state || state.version !== data.version || !state.answers || typeof state.answers !== 'object' || Array.isArray(state.answers)) return null;
-      var answers = {};
-      data.questions.forEach(function (q) {
-        var value = state.answers[q.id];
-        if (value === 'unknown' || q.options.some(function (o) { return o.id === value; })) answers[q.id] = value;
-      });
-      var validIndex = Number.isInteger(state.index) && state.index >= 0 && state.index < data.questions.length;
-      return { version: data.version, answers: answers, index: validIndex ? state.index : 0, submitted: state.submitted === true && Object.keys(answers).length === data.questions.length };
-    } catch (_) { return null; }
+      const state = JSON.parse(raw)
+      if (!state || state.version !== data.version || !state.answers
+        || typeof state.answers !== 'object' || Array.isArray(state.answers)) return null
+
+      const answers = {}
+      for (const question of data.questions) {
+        const option = selectedOption(question, state.answers)
+        if (option) answers[question.id] = option.id
+      }
+
+      const index = Number.isInteger(state.index) && state.index >= 0 && state.index < data.questions.length ? state.index : 0
+      return {version: data.version, answers, index, submitted: state.submitted === true && Object.keys(answers).length === data.questions.length}
+    } catch {
+      return null
+    }
   }
-  var api = { score: score, restore: restore };
-  if (typeof module !== 'undefined' && module.exports) module.exports = api;
-  else root.AnalystScorecard = api;
-}(typeof window !== 'undefined' ? window : this));
+
+  const api = {score, restore}
+  if (typeof module !== 'undefined' && module.exports) module.exports = api
+  else root.AnalystScorecard = api
+}(typeof window !== 'undefined' ? window : this))

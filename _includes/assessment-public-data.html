@@ -1,0 +1,25 @@
+{%- assign bank = site.data.analyst_assessment -%}
+{
+  "version": {{ bank.version | jsonify }},
+  "dimensions": [
+  {%- for dimension in bank.dimensions -%}
+    {"id": {{ dimension.id | jsonify }}, "name": {{ dimension.name | jsonify }}, "profile": {{ dimension.profile | jsonify }}}{% unless forloop.last %},{% endunless %}
+  {%- endfor -%}
+  ],
+  "questions": [
+  {%- for question in bank.questions -%}
+    {
+      "id": {{ question.id | jsonify }},
+      "dimension": {{ question.dimension | jsonify }},
+      "title": {{ question.title | jsonify | replace: '</', '<\/' }},
+      "scenario": {{ question.scenario | jsonify | replace: '</', '<\/' }},
+      "prompt": {{ question.prompt | jsonify | replace: '</', '<\/' }},
+      "options": [
+      {%- for option in question.options -%}
+        {"id": {{ option.id | jsonify }}, "text": {{ option.text | jsonify | replace: '</', '<\/' }}, "points": {{ option.points | jsonify }}}{% unless forloop.last %},{% endunless %}
+      {%- endfor -%}
+      ]
+    }{% unless forloop.last %},{% endunless %}
+  {%- endfor -%}
+  ]
+}

@@ -173,6 +173,7 @@ exclude:
   - Rakefile
   - README
   - tmp
+  - _assessment-worker
   - /docs # ignore Minimal Mistakes /docs
   - /test # ignore Minimal Mistakes /test
 keep_files:
