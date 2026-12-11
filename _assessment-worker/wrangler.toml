@@ -1,5 +1,5 @@
 name = "dc-assessment-report"
-main = "worker.mjs"
+main = "entry.mjs"
 compatibility_date = "2026-12-11"
 preview_urls = false
 
@@ -15,3 +15,8 @@ simple = { limit = 8, period = 60 }
 name = "ADDRESS_LIMIT"
 namespace_id = "413002"
 simple = { limit = 2, period = 60 }
+
+[[rules]]
+type = "Data"
+globs = ["**/*.ttf"]
+fallthrough = true

@@ -200,6 +200,15 @@
     p { margin: 0.3rem 0 0.6rem; }
   }
 
+  .assessment-radar {
+    display: block;
+    width: 100%;
+    max-width: 640px;
+    margin: 0.8rem auto 1.35rem;
+
+    svg { display: block; width: 100%; height: auto; }
+  }
+
   .assessment-email,
   .assessment-next {
     margin: 1.25rem 0;

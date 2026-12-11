@@ -118,7 +118,7 @@
 
     const dimensions = el('ul', undefined, 'assessment-topic-list')
     for (const dimension of data.dimensions) dimensions.append(el('li', dimension.name))
-    screen.append(dimensions, el('p', 'See your profile title when you finish. Enter your email to receive your six scores, answer explanations and practice suggestions.'))
+    screen.append(dimensions, el('p', 'See your profile and chart when you finish. Enter your email to receive the answer explanations and practice suggestions.'))
 
     const label = state.submitted ? 'View saved scorecard' : Object.keys(state.answers).length ? 'Resume assessment' : 'Start assessment'
     const row = actions(button(label, () => {
@@ -239,7 +239,7 @@
 
   function reportForm() {
     const section = el('section', undefined, 'assessment-email')
-    section.append(el('h3', 'Get your detailed scorecard by email'), el('p', 'The report covers your six scores, why each answer is scored as it is, and what to practise next. This request is for one email.'))
+    section.append(el('h3', 'Get your detailed scorecard by email'), el('p', 'See why each answer earned its score and what to practise next. This request is for one email.'))
     const form = el('form')
     const fields = el('div', undefined, 'assessment-email-fields')
     const label = el('label', 'Email address')
@@ -336,6 +336,9 @@
   function results() {
     const result = AnalystScorecard.score(data, state.answers)
     show(result.profile, 'assessment-results')
+    const chart = el('figure', undefined, 'assessment-radar')
+    chart.innerHTML = AnalystRadar.render(result)
+    screen.append(chart)
     if (root.dataset.reportUrl) screen.append(reportForm())
     else screen.append(el('p', 'Email delivery is currently unavailable.'))
     screen.append(accelerator())

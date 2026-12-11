@@ -72,7 +72,7 @@ The homepage hero in `index.md` places the Accelerator enrollment and scorecard 
 
 ## Senior Data Analyst Scorecard
 
-The Senior Data Analyst Assessment at `/senior-data-analyst-scorecard/` is linked from the Accelerator and homepage. Visitors see their profile title after 18 scenarios. The emailed scorecard contains six scores, practice suggestions and the full answer rubric. See [assessment maintenance](docs/maintenance/assessment.md) for the question bank, scoring rules and delivery setup.
+The Senior Data Analyst Assessment at `/senior-data-analyst-scorecard/` is linked from the Accelerator and homepage. Visitors see their profile title and a spider chart of their six scores after 18 scenarios. The emailed scorecard includes the chart, practice suggestions and the full answer rubric. See [assessment maintenance](docs/maintenance/assessment.md) for the question bank, scoring rules and delivery setup.
 
 ## First-cohort employer logos
 

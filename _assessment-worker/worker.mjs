@@ -1,6 +1,5 @@
 import bank from '../_data/analyst_assessment.json' with {type: 'json'}
 import core from '../assets/js/assessment/core.js'
-import {renderReport} from './report.mjs'
 
 const maxRequestBytes = 8192
 const action = 'assessment_report'
@@ -66,8 +65,10 @@ async function rateKey(email) {
   return Array.from(hash, value => value.toString(16).padStart(2, '0')).join('')
 }
 
-export default {
-  async fetch(request, env) {
+export function createReportWorker(renderReport) {
+  return {fetch: handleRequest}
+
+  async function handleRequest(request, env) {
     const origin = request.headers.get('Origin')
     if (new URL(request.url).pathname !== '/api/assessment/report') return new Response(null, {status: 404})
     if (!origin || origin !== env.WEBSITE_ORIGIN) return new Response(null, {status: 403})
@@ -94,7 +95,7 @@ export default {
       if (!await verifyToken(body.token, ip, env)) return reply(403, origin, 'Verification expired. Try again.')
       if (!(await env.ADDRESS_LIMIT.limit({key: await rateKey(email)})).success) return reply(429, origin, 'Try again later.')
 
-      const report = renderReport(bank, core.score(bank, body.answers), body.answers)
+      const report = await renderReport(bank, core.score(bank, body.answers), body.answers)
       const provider = await fetch('https://api.mailersend.com/v1/email', {
         method: 'POST',
         headers: {

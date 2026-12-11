@@ -1,7 +1,10 @@
 import assert from 'node:assert/strict'
 import {test} from 'node:test'
 import bank from '../_data/analyst_assessment.json' with {type: 'json'}
-import worker from './worker.mjs'
+import {createReportWorker} from './worker.mjs'
+import {renderPreviewReport} from './report-preview.mjs'
+
+const worker = createReportWorker(renderPreviewReport)
 
 test('validates, scores and queues a transactional report', async context => {
   const origin = 'https://data-conscious.com'
@@ -45,6 +48,13 @@ test('validates, scores and queues a transactional report', async context => {
     }
     assert.doesNotMatch(payload.text, /[;—]/)
     assert.match(payload.html, /Technical &amp; Analytical Thinking/)
+    const [chart] = payload.attachments
+    assert.equal(chart.disposition, 'inline')
+    assert.ok(payload.html.indexOf('cid:' + chart.id) < payload.html.indexOf('Your scores'))
+    const image = Buffer.from(chart.content, 'base64')
+    assert.equal(image.subarray(1, 4).toString(), 'PNG')
+    assert.equal(image.readUInt32BE(16), 1280)
+    assert.equal(image.readUInt32BE(20), 980)
     assert.equal(payload.settings.track_opens, false)
     sends += 1
     return new Response(null, {status: providerStatus, headers: {'x-message-id': 'test-message'}})

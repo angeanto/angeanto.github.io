@@ -3,7 +3,17 @@ const escape = value => String(value).replace(/[&<>"']/g, character => ({
   '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
 })[character])
 
-export function renderReport(bank, result, answers) {
+const chartId = 'assessment-radar@data-conscious.com'
+
+function encodePng(bytes) {
+  let binary = ''
+  for (let offset = 0; offset < bytes.length; offset += 8192) {
+    binary += String.fromCharCode(...bytes.subarray(offset, offset + 8192))
+  }
+  return btoa(binary)
+}
+
+export function renderReport(bank, result, answers, chartPng) {
   const subject = 'Your Senior Data Analyst Assessment scorecard'
   const context = 'The scores reflect how you handled the decisions in this assessment. Use them to pick something to practise.'
   const priorities = result.priorities.length
@@ -51,9 +61,10 @@ export function renderReport(bank, result, answers) {
 <html lang="en">
 <head><meta charset="utf-8"><title>${escape(subject)}</title></head>
 <body>
-  <main>
+  <div style="max-width:640px;margin:0 auto;font-family:Arial,sans-serif;color:#211c16">
     <p>DataConscious</p>
     <h1>${escape(result.profile)}</h1>
+    <img src="cid:${chartId}" width="640" alt="${escape(scoreLines.join(', '))}" style="display:block;width:100%;max-width:640px;height:auto">
     <p>${escape(context)}</p>
     <h2>Your scores</h2>
     <ul>${scoreLines.map(line => `<li>${escape(line)}</li>`).join('')}</ul>
@@ -62,8 +73,13 @@ export function renderReport(bank, result, answers) {
     <h2>Review your answers</h2>
     ${review.map(item => `<h3>${escape(item.heading)}</h3><p>${escape(item.scenario)}</p><p><strong>${escape(item.prompt)}</strong></p><ol>${item.options.map(option => `<li><strong>${escape(option.heading)}</strong><p>${escape(option.text)}</p><p>${escape(option.rationale)}</p></li>`).join('')}</ol>`).join('')}
     <p><a href="${programme}">See the Accelerator sessions</a></p>
-  </main>
+  </div>
 </body>
 </html>`
-  return {subject, text, html}
+  return {subject, text, html, attachments: [{
+    filename: 'assessment-scores.png',
+    content: encodePng(chartPng),
+    disposition: 'inline',
+    id: chartId
+  }]}
 }

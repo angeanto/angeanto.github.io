@@ -1,6 +1,6 @@
 # Senior Data Analyst Assessment
 
-Open `/senior-data-analyst-scorecard/` from the homepage or the Senior Data Analyst Accelerator page. The existing permalink, canonical URL and search exclusions stay in place. The first screen explains the assessment. Visitors answer one scenario at a time, review or edit any answer, then see their profile title. Visitors enter an email to receive the six scores, practice suggestions and full answer rubric.
+Open `/senior-data-analyst-scorecard/` from the homepage or the Senior Data Analyst Accelerator page. The existing permalink, canonical URL and search exclusions stay in place. The first screen explains the assessment. Visitors answer one scenario at a time, review or edit any answer, then see their profile title and a six-axis spider chart of their scores. Visitors enter an email to receive the full interpretation, practice suggestions and answer rubric. The emailed report opens with the same chart.
 
 ## Edit the question bank
 
@@ -27,7 +27,7 @@ These scores describe responses to a small set of scenarios. Use them for develo
 
 ## Data and verification
 
-Answers and progress are kept in the current browser and keyed by question-bank version. The page uses choice weights to calculate the profile title locally. It excludes the rationales and practice text from the rendered quiz. The report service receives the email address, question-bank version and selected option IDs when a participant submits the form. Analytics is separately optional and off by default. It records engagement events without sending the email, answers, scores or profile.
+Answers and progress are kept in the current browser and keyed by question-bank version. The page uses choice weights to calculate the profile title and chart locally. Each spoke uses the same scale from 0 to 9. It excludes the rationales and practice text from the rendered quiz. The report service receives the email address, question-bank version and selected option IDs when a participant submits the form. Analytics is separately optional and off by default. It records engagement events without sending the email, answers, scores or profile.
 
 The email endpoint must be activated before publication. See [report delivery](../../_assessment-worker/README.md) for the sender, deployment, bot protection and inbox smoke test.
 
@@ -35,11 +35,13 @@ Run these checks before opening the PR.
 
 ```sh
 node --check assets/js/assessment/core.js
+node --check assets/js/assessment/radar.js
 node --check assets/js/assessment/scorecard.js
 node docs/maintenance/assessment-test.cjs
+npm --prefix _assessment-worker ci
 node --test _assessment-worker/worker-test.mjs
 bundle exec jekyll doctor
 JEKYLL_ENV=production bundle exec jekyll build --baseurl "" --destination /tmp/dc-assessment-preview
 ```
 
-Open both pages in a browser. Complete an attempt, edit a reviewed answer, verify that the results screen displays the profile title without the scores or rubric, and reload to verify resume. Check mobile layout, keyboard focus and the email flow separately. Keep temporary build output and local secrets untracked.
+Open both pages in a browser. Complete an attempt, edit a reviewed answer, verify that the spider chart appears below the profile title and before the email form, and reload to verify resume. Check that the labels are readable on a phone. Compare the chart to the scores in the emailed report and confirm the email displays the embedded image. Keep temporary build output and local secrets untracked.
