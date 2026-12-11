@@ -6,7 +6,9 @@ Open `/senior-data-analyst-scorecard/` from the homepage or the Senior Data Anal
 
 Edit [`_data/analyst_assessment.json`](../../_data/analyst_assessment.json). Questions appear in file order. Each has a stable ID, one dimension, a scenario, a decision prompt and four options. Each option has its own ID, visible text, points and a rationale. Use each integer from 0 to 3 exactly once within a question. Vary where the strongest option appears and keep the choices comparable in length and specificity.
 
-For a typo, leave the version and IDs in place. If you change a scenario's meaning, option IDs, dimensions or scoring, increment the version and update the website and email service together. The browser starts a new attempt when the previous version no longer matches.
+Give the reader the decision, the facts that constrain it and a concrete reason to care about the outcome. Use short sentences and define terms the reader needs to act on. Each choice should be something a capable colleague might propose. The rationale should name what the choice would achieve and where it would fall short.
+
+For a typo, leave the version and IDs in place. If you change a scenario's meaning, option IDs, dimensions or scoring, increment the version and update the website and email service together. The browser starts a new attempt when the previous version no longer matches. Version 3 revises the scenarios and choices while retaining the existing IDs, question order and point values.
 
 | Dimension | What the scenarios assess | Accelerator connection |
 | --- | --- | --- |
