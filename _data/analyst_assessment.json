@@ -48,33 +48,33 @@
     {
       "id": "order-revenue",
       "dimension": "technical",
-      "title": "Splitting a payment across categories",
-      "scenario": "Finance counts €1,000 in settled payments for one order. The customer used two cards and bought three items across two categories. The dashboard must split the money by each category’s share of eligible item value before discounts. Its grand total must also include orders with no eligible items.",
+      "title": "One order, several charges",
+      "scenario": "An online shop charges customers when each parcel ships. One order can have several charges and items from several product categories. Finance needs settled payments by category. Split each order’s payments by item value before discounts. Include payments with no matching items in the grand total.",
       "prompt": "How would you calculate the category totals?",
       "options": [
         {
           "id": "a",
-          "text": "Total payments per order and split them by eligible item value. Leave orders with no eligible items out of the totals and show their count.",
+          "text": "Add the charges per order and split the total by item value. Show orders with no matching items separately as a count.",
           "points": 2,
-          "rationale": "The split works for eligible orders. A count of excluded orders gives Finance no way to reconcile their missing payment value."
+          "rationale": "The category split works, but the grand total misses payments with no matching items. An order count can’t explain the missing amount."
         },
         {
           "id": "b",
-          "text": "Total payments per order and credit the full amount to the highest-value category. Put orders with no eligible items under Unallocated.",
+          "text": "Add the charges per order and give the total to the category with the highest item value. Put unmatched payments under Unallocated.",
           "points": 1,
-          "rationale": "The totals can agree with Finance. Every secondary category still loses its share of a multi-category order."
+          "rationale": "The grand total can match Finance even when the category totals are wrong. The other categories lose their share."
         },
         {
           "id": "c",
-          "text": "Total payments per order and split by eligible item value. Keep orders with no eligible items under Unallocated and check the total against Finance.",
+          "text": "Add the charges per order. Split by item value and put unmatched payments under Unallocated. Check the grand total against Finance.",
           "points": 3,
-          "rationale": "Adding the payments before joining to items counts each card payment once. The split follows the rule and preserves amounts that cannot be assigned."
+          "rationale": "Each charge enters the order total once. Splitting that amount by item value gives each category its share. Unallocated keeps the remaining payments in the grand total."
         },
         {
           "id": "d",
-          "text": "Join card payments to items, then total by order and category. Collapse duplicate payment amounts within each category before adding them up.",
+          "text": "Join charges to items by order. Sum by category after removing rows with the same charge amount within each category.",
           "points": 0,
-          "rationale": "Two cards can pay the same amount. Collapsing equal amounts can drop a real payment and still count one payment in more than one category."
+          "rationale": "Two charges can have the same amount. Removing one can drop a real payment. The same charge can also be counted in several categories."
         }
       ]
     },
