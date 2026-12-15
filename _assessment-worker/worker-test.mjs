@@ -64,6 +64,9 @@ test('validates, scores and queues a transactional report', async context => {
     assert.equal(image.subarray(1, 4).toString(), 'PNG')
     assert.equal(image.readUInt32BE(16), 1280)
     assert.equal(image.readUInt32BE(20), 980)
+    assert.match(payload.html, /Practise the decisions behind your score/)
+    assert.match(payload.html, /senior-data-analyst-accelerator\/#participant-feedback/)
+    assert.match(payload.text, /Explore the programme and read participant feedback/)
     assert.equal(payload.settings.track_opens, false)
     sends += 1
     return new Response(null, {status: providerStatus, headers: {'x-message-id': 'test-message'}})

@@ -1,4 +1,6 @@
-const programme = 'https://data-conscious.com/senior-data-analyst-accelerator/#the-8-live-sessions'
+const acceleratorUrl = 'https://data-conscious.com/senior-data-analyst-accelerator/'
+const programme = acceleratorUrl + '#the-8-live-sessions'
+const feedbackUrl = acceleratorUrl + '#participant-feedback'
 const escape = value => String(value).replace(/[&<>"']/g, character => ({
   '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
 })[character])
@@ -22,6 +24,13 @@ export function renderReport(bank, result, answers, chartPng, logoPng) {
   const subject = 'Your Senior Data Analyst Assessment scorecard'
   const heading = 'Your DataConscious assessment results'
   const intro = 'Thanks for taking the Senior Data Analyst Assessment. This report shows how you scored across six areas of analytics, explains your answers and suggests what to practise next.'
+  const cohort = new Date() < new Date('2027-01-01T00:00:00+02:00')
+    ? 'The next cohort starts in the first week of January 2027.'
+    : ''
+  const acceleratorHeading = 'Practise the decisions behind your score'
+  const acceleratorBody = 'In eight live sessions, you’ll work through a marketplace case in DataConscious Labs. You’ll trace data from source to dashboard, check whether a metric can be trusted, and practise explaining what decision the evidence supports.'
+  const acceleratorProof = 'Hear from past participants about how the programme helped them connect analysis with business needs and communicate their findings more clearly.'
+  const acceleratorCta = 'Explore the programme and read participant feedback'
   const priorities = result.priorities.length
     ? result.priorities.map(dimension => ({
       name: dimension.name,
@@ -61,8 +70,13 @@ export function renderReport(bank, result, answers, chartPng, logoPng) {
     'Review your answers',
     review.map(item => [item.heading, item.scenario, item.prompt,
       ...item.options.map(option => [option.heading + (option.bestFit ? ' · Best fit' : ''), option.text, 'Feedback\n' + option.rationale].join('\n'))
-    ].join('\n\n')).join('\n\n'),
-    'See the Accelerator sessions\n' + programme
+    ].filter(Boolean).join('\n\n')).join('\n\n'),
+    acceleratorHeading,
+    'Senior Data Analyst Accelerator',
+    cohort,
+    acceleratorBody,
+    acceleratorProof,
+    acceleratorCta + '\n' + feedbackUrl
   ].join('\n\n')
 
   const html = `<!doctype html>
@@ -98,7 +112,14 @@ export function renderReport(bank, result, answers, chartPng, logoPng) {
             </div>
           </div>`).join('')}
       </div>`).join('')}
-    <p><a href="${programme}">See the Accelerator sessions</a></p>
+    <div style="background-color:#fbf6e8;border:1px solid #e6d9ba;border-top:4px solid #b18b3b;border-radius:12px;padding:22px;margin:32px 0 16px">
+      <p style="font-size:13px;font-weight:bold;color:#655942;margin:0 0 7px">Senior Data Analyst Accelerator</p>
+      <h2 style="font-size:23px;line-height:1.3;margin:0 0 12px">${escape(acceleratorHeading)}</h2>
+      ${cohort ? `<p style="margin:0 0 12px"><strong>${escape(cohort)}</strong></p>` : ''}
+      <p style="line-height:1.55;margin:0 0 12px">${escape(acceleratorBody)}</p>
+      <p style="line-height:1.55;margin:0 0 16px">${escape(acceleratorProof)}</p>
+      <a href="${feedbackUrl}" style="display:inline-block;background-color:#ecc52f;color:#211c16;border-radius:6px;padding:11px 15px;font-weight:bold;text-decoration:none">${escape(acceleratorCta)}</a>
+    </div>
   </div>
 </body>
 </html>`

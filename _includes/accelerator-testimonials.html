@@ -1,4 +1,4 @@
-<section class="accelerator-testimonials{% if include.paired %} accelerator-testimonials--paired{% endif %}" data-testimonial-carousel data-per-page="{% if include.paired %}2{% else %}1{% endif %}" aria-label="Participant feedback" aria-roledescription="carousel">
+<section{% if include.paired %} id="participant-feedback"{% endif %} class="accelerator-testimonials{% if include.paired %} accelerator-testimonials--paired{% endif %}" data-testimonial-carousel data-per-page="{% if include.paired %}2{% else %}1{% endif %}" aria-label="Participant feedback" aria-roledescription="carousel">
   <p class="accelerator-testimonials__label">From our participants</p>
   <div class="accelerator-testimonials__slides" aria-live="polite">
     {% for testimonial in site.data.accelerator_testimonials %}
