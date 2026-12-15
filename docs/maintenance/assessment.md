@@ -8,7 +8,7 @@ Edit [`_data/analyst_assessment.json`](../../_data/analyst_assessment.json). Que
 
 Give the reader the decision, the facts that constrain it and a concrete reason to care about the outcome. Use short sentences and define terms the reader needs to act on. Each choice should be something a capable colleague might propose. The rationale should name what the choice would achieve and where it would fall short.
 
-For a typo, leave the version and IDs in place. If you change a scenario's meaning, option IDs, dimensions or scoring, increment the version and update the website and email service together. The browser starts a new attempt when the previous version no longer matches. Version 4 replaces all 18 cases with shorter interview-style scenarios. The six dimensions and 0-to-3 scoring scale are retained.
+For a typo, leave the version and IDs in place. If you change a scenario's meaning, option IDs, dimensions or scoring, increment the version and update the website and email service together. The browser starts a new attempt when the previous version no longer matches. Version 5 uses standalone cases adapted from Accelerator Sessions 2 to 7. Each prompt states the decision and defines the course context needed to answer it. The six dimensions and 0-to-3 scoring scale are retained.
 
 | Dimension | What the scenarios assess | Accelerator connection |
 | --- | --- | --- |
