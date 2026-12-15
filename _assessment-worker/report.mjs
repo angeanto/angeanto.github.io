@@ -40,7 +40,8 @@ export function renderReport(bank, result, answers, chartPng, logoPng) {
       scenario: question.scenario,
       prompt: question.prompt,
       options: question.options.map((option, position) => ({
-        heading: 'Option ' + String.fromCharCode(65 + position) + ' · ' + option.points + '/3' + (option === chosen ? ' · Your choice' : '') + (option.points === 3 ? ' · Best fit' : ''),
+        heading: 'Option ' + String.fromCharCode(65 + position) + ' · ' + option.points + '/3' + (option === chosen ? ' · Your choice' : ''),
+        bestFit: option.points === 3,
         text: option.text,
         rationale: option.rationale
       }))
@@ -59,7 +60,7 @@ export function renderReport(bank, result, answers, chartPng, logoPng) {
     priorities.map(item => [item.name, item.suggestion, item.session].filter(Boolean).join('\n')).join('\n\n'),
     'Review your answers',
     review.map(item => [item.heading, item.scenario, item.prompt,
-      ...item.options.map(option => [option.heading, option.text, 'Feedback\n' + option.rationale].join('\n'))
+      ...item.options.map(option => [option.heading + (option.bestFit ? ' · Best fit' : ''), option.text, 'Feedback\n' + option.rationale].join('\n'))
     ].join('\n\n')).join('\n\n'),
     'See the Accelerator sessions\n' + programme
   ].join('\n\n')
@@ -88,10 +89,11 @@ export function renderReport(bank, result, answers, chartPng, logoPng) {
         <p>${escape(item.scenario)}</p>
         <p><strong>${escape(item.prompt)}</strong></p>
         ${item.options.map(option => `
-          <div style="margin:16px 0 20px">
+          <div style="margin:16px 0 20px${option.bestFit ? ';background-color:#edf6ef;border:1px solid #90ab97;border-left:4px solid #326345;border-radius:8px;padding:12px' : ''}">
+            ${option.bestFit ? '<p style="margin:0 0 8px"><strong style="display:inline-block;background-color:#27553b;color:#fff;border-radius:4px;padding:4px 8px;font-size:12px">Best fit</strong></p>' : ''}
             <p style="font-size:13px;font-weight:bold;color:#655942;margin:0 0 5px">${escape(option.heading)}</p>
             <p style="margin:0 0 8px">${escape(option.text)}</p>
-            <div style="background-color:#f8f5ed;border-left:3px solid #b18b3b;padding:9px 12px">
+            <div style="background-color:${option.bestFit ? '#fff' : '#f8f5ed'};border-left:3px solid ${option.bestFit ? '#639071' : '#b18b3b'};padding:9px 12px">
               <strong>Feedback</strong><br>${escape(option.rationale)}
             </div>
           </div>`).join('')}

@@ -49,6 +49,9 @@ test('validates, scores and queues a transactional report', async context => {
     assert.doesNotMatch(payload.text, /[;—]/)
     assert.match(payload.html, /Technical &amp; Analytical Thinking/)
     assert.equal((payload.html.match(/<strong>Feedback<\/strong>/g) ?? []).length, bank.questions.length * 4)
+    assert.equal((payload.html.match(/>Best fit<\/strong>/g) ?? []).length, bank.questions.length)
+    assert.equal((payload.html.match(/background-color:#edf6ef/g) ?? []).length, bank.questions.length)
+    assert.match(payload.text, /Option [A-D] · 3\/3 · Your choice · Best fit/)
     assert.match(payload.text, /Option A · [0-3]\/3[^\n]*\n[^\n]+\nFeedback\n/)
     const [chart, logo] = payload.attachments
     assert.equal(logo.disposition, 'inline')
