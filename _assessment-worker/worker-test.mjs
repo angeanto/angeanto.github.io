@@ -48,13 +48,25 @@ test('validates, scores and queues a transactional report', async context => {
     }
     assert.doesNotMatch(payload.text, /[;—]/)
     assert.match(payload.html, /Technical &amp; Analytical Thinking/)
-    const [chart] = payload.attachments
+    assert.equal((payload.html.match(/<strong>Feedback<\/strong>/g) ?? []).length, bank.questions.length * 4)
+    assert.equal((payload.html.match(/>Best fit<\/strong>/g) ?? []).length, bank.questions.length)
+    assert.equal((payload.html.match(/background-color:#edf6ef/g) ?? []).length, bank.questions.length)
+    assert.match(payload.text, /Option [A-D] · 3\/3 · Your choice · Best fit/)
+    assert.match(payload.text, /Option A · [0-3]\/3[^\n]*\n[^\n]+\nFeedback\n/)
+    const [chart, logo] = payload.attachments
+    assert.equal(logo.disposition, 'inline')
+    assert.equal(Buffer.from(logo.content, 'base64').subarray(1, 4).toString(), 'PNG')
+    assert.ok(payload.html.indexOf('cid:' + logo.id) < payload.html.indexOf('Your DataConscious assessment results</h1>'))
+    assert.ok(payload.html.indexOf('Your analyst profile') < payload.html.indexOf('cid:' + chart.id))
     assert.equal(chart.disposition, 'inline')
     assert.ok(payload.html.indexOf('cid:' + chart.id) < payload.html.indexOf('Your scores'))
     const image = Buffer.from(chart.content, 'base64')
     assert.equal(image.subarray(1, 4).toString(), 'PNG')
     assert.equal(image.readUInt32BE(16), 1280)
     assert.equal(image.readUInt32BE(20), 980)
+    assert.match(payload.html, /Practise the decisions behind your score/)
+    assert.match(payload.html, /senior-data-analyst-accelerator\/#participant-feedback/)
+    assert.match(payload.text, /Explore the programme and read participant feedback/)
     assert.equal(payload.settings.track_opens, false)
     sends += 1
     return new Response(null, {status: providerStatus, headers: {'x-message-id': 'test-message'}})

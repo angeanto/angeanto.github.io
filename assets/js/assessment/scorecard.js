@@ -112,8 +112,8 @@
   function intro() {
     show('What would you do next?', 'assessment-intro', false)
     screen.append(
-      el('p', 'A revenue drop after a source migration. A dashboard that contradicts Finance. An AI answer with the wrong denominator. Work through the decisions an experienced analyst faces when the evidence is incomplete.', 'assessment-lede'),
-      el('p', total + ' scenarios · Six dimensions · About 15 minutes', 'assessment-meta')
+      el('p', 'Work through 18 decisions from a marketplace data team, from fixing a sales report to deciding where to spend the next marketing budget. Each question gives you the facts you need.', 'assessment-lede'),
+      el('p', total + ' scenarios · Six dimensions · No time limit', 'assessment-meta')
     )
 
     const dimensions = el('ul', undefined, 'assessment-topic-list')

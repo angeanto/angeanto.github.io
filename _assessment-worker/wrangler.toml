@@ -18,5 +18,5 @@ simple = { limit = 2, period = 60 }
 
 [[rules]]
 type = "Data"
-globs = ["**/*.ttf"]
+globs = ["**/*.ttf", "**/data-conscious-wordmark-transparent.png"]
 fallthrough = true
