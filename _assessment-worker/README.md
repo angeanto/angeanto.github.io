@@ -1,6 +1,6 @@
 # Assessment report delivery
 
-The website is static on GitHub Pages. This Cloudflare Worker accepts the scorecard request, scores the submitted option IDs against the same source bank, and sends the detailed report by email. It renders the shared website chart to a PNG and places it below the profile title as an inline email attachment. The report retains the six scores as text for readers who block images. It does not keep an application copy of the report. The repository excludes the Worker code and answer rationales from the published site output.
+The website is static on GitHub Pages. This Cloudflare Worker accepts the scorecard request, scores the submitted option IDs against the same source bank, and sends the detailed report by email. The report opens with the DataConscious wordmark and an introduction. It renders the shared website chart to a PNG and places it below the profile title. The wordmark and chart are embedded in the email. The report retains the six scores as text for readers who block images. It does not keep an application copy of the report. The repository excludes the Worker code and answer rationales from the published site output.
 
 The adapter uses [MailerSend's transactional email API](https://developers.mailersend.com/api/v1/email). [MailerLite directs transactional delivery to MailerSend](https://www.mailerlite.com/features/email-marketing-api). The result request does not create or update a MailerLite subscriber. It does not request newsletter consent.
 

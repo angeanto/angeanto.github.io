@@ -2,7 +2,7 @@ import {initWasm, Resvg} from '@resvg/resvg-wasm'
 import radar from '../assets/js/assessment/radar.js'
 import {renderReport} from './report.mjs'
 
-export function createReportRenderer(wasm, fontBuffers) {
+export function createReportRenderer(wasm, fontBuffers, logoPng) {
   let ready
 
   return async function render(bank, result, answers) {
@@ -16,7 +16,7 @@ export function createReportRenderer(wasm, fontBuffers) {
     try {
       const chart = svg.render()
       try {
-        return renderReport(bank, result, answers, chart.asPng())
+        return renderReport(bank, result, answers, chart.asPng(), logoPng)
       } finally {
         chart.free()
       }

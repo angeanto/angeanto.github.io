@@ -4,6 +4,7 @@ const escape = value => String(value).replace(/[&<>"']/g, character => ({
 })[character])
 
 const chartId = 'assessment-radar@data-conscious.com'
+const logoId = 'assessment-logo@data-conscious.com'
 
 function encodePng(bytes) {
   let binary = ''
@@ -13,9 +14,14 @@ function encodePng(bytes) {
   return btoa(binary)
 }
 
-export function renderReport(bank, result, answers, chartPng) {
+function inlinePng(filename, id, bytes) {
+  return {filename, id, content: encodePng(bytes), disposition: 'inline'}
+}
+
+export function renderReport(bank, result, answers, chartPng, logoPng) {
   const subject = 'Your Senior Data Analyst Assessment scorecard'
-  const context = 'The scores reflect how you handled the decisions in this assessment. Use them to pick something to practise.'
+  const heading = 'Your DataConscious assessment results'
+  const intro = 'Thanks for taking the Senior Data Analyst Assessment. This report shows how you scored across six areas of analytics, explains your answers and suggests what to practise next.'
   const priorities = result.priorities.length
     ? result.priorities.map(dimension => ({
       name: dimension.name,
@@ -43,9 +49,10 @@ export function renderReport(bank, result, answers, chartPng) {
 
   const scoreLines = result.dimensions.map(dimension => dimension.name + ' · ' + dimension.points + '/' + dimension.max)
   const text = [
-    subject,
+    heading,
+    intro,
+    'Your analyst profile',
     result.profile,
-    context,
     'Your scores',
     scoreLines.join('\n'),
     'What to practise next',
@@ -62,10 +69,14 @@ export function renderReport(bank, result, answers, chartPng) {
 <head><meta charset="utf-8"><title>${escape(subject)}</title></head>
 <body>
   <div style="max-width:640px;margin:0 auto;font-family:Arial,sans-serif;color:#211c16">
-    <p>DataConscious</p>
-    <h1>${escape(result.profile)}</h1>
+    <div style="text-align:center;padding:24px 0 20px">
+      <img src="cid:${logoId}" width="156" height="39" alt="DataConscious" style="display:inline-block;width:156px;height:auto">
+    </div>
+    <h1 style="font-size:26px;line-height:1.25;margin:0 0 12px">${escape(heading)}</h1>
+    <p style="font-size:16px;line-height:1.55;margin:0 0 24px">${escape(intro)}</p>
+    <p style="font-size:13px;font-weight:bold;color:#655942;margin:0 0 5px">Your analyst profile</p>
+    <h2 style="font-size:23px;margin:0 0 16px">${escape(result.profile)}</h2>
     <img src="cid:${chartId}" width="640" alt="${escape(scoreLines.join(', '))}" style="display:block;width:100%;max-width:640px;height:auto">
-    <p>${escape(context)}</p>
     <h2>Your scores</h2>
     <ul>${scoreLines.map(line => `<li>${escape(line)}</li>`).join('')}</ul>
     <h2>What to practise next</h2>
@@ -76,10 +87,8 @@ export function renderReport(bank, result, answers, chartPng) {
   </div>
 </body>
 </html>`
-  return {subject, text, html, attachments: [{
-    filename: 'assessment-scores.png',
-    content: encodePng(chartPng),
-    disposition: 'inline',
-    id: chartId
-  }]}
+  return {subject, text, html, attachments: [
+    inlinePng('assessment-scores.png', chartId, chartPng),
+    inlinePng('data-conscious-logo.png', logoId, logoPng)
+  ]}
 }
