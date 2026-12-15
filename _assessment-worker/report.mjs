@@ -39,8 +39,8 @@ export function renderReport(bank, result, answers, chartPng, logoPng) {
       heading: (index + 1) + '. ' + question.title + ' · ' + chosen.points + '/3',
       scenario: question.scenario,
       prompt: question.prompt,
-      options: question.options.map(option => ({
-        heading: option.points + '/3' + (option === chosen ? ' · Your choice' : '') + (option.points === 3 ? ' · Best fit' : ''),
+      options: question.options.map((option, position) => ({
+        heading: 'Option ' + String.fromCharCode(65 + position) + ' · ' + option.points + '/3' + (option === chosen ? ' · Your choice' : '') + (option.points === 3 ? ' · Best fit' : ''),
         text: option.text,
         rationale: option.rationale
       }))
@@ -59,7 +59,7 @@ export function renderReport(bank, result, answers, chartPng, logoPng) {
     priorities.map(item => [item.name, item.suggestion, item.session].filter(Boolean).join('\n')).join('\n\n'),
     'Review your answers',
     review.map(item => [item.heading, item.scenario, item.prompt,
-      ...item.options.map(option => [option.heading, option.text, option.rationale].join('\n'))
+      ...item.options.map(option => [option.heading, option.text, 'Feedback\n' + option.rationale].join('\n'))
     ].join('\n\n')).join('\n\n'),
     'See the Accelerator sessions\n' + programme
   ].join('\n\n')
@@ -82,7 +82,20 @@ export function renderReport(bank, result, answers, chartPng, logoPng) {
     <h2>What to practise next</h2>
     ${priorities.map(item => `<h3>${escape(item.name)}</h3><p>${escape(item.suggestion)}</p>${item.session ? `<p><a href="${programme}">${escape(item.session)}</a></p>` : ''}`).join('')}
     <h2>Review your answers</h2>
-    ${review.map(item => `<h3>${escape(item.heading)}</h3><p>${escape(item.scenario)}</p><p><strong>${escape(item.prompt)}</strong></p><ol>${item.options.map(option => `<li><strong>${escape(option.heading)}</strong><p>${escape(option.text)}</p><p>${escape(option.rationale)}</p></li>`).join('')}</ol>`).join('')}
+    ${review.map(item => `
+      <div style="border-top:1px solid #e8dfcb;margin-top:24px;padding-top:16px">
+        <h3 style="margin:0 0 10px">${escape(item.heading)}</h3>
+        <p>${escape(item.scenario)}</p>
+        <p><strong>${escape(item.prompt)}</strong></p>
+        ${item.options.map(option => `
+          <div style="margin:16px 0 20px">
+            <p style="font-size:13px;font-weight:bold;color:#655942;margin:0 0 5px">${escape(option.heading)}</p>
+            <p style="margin:0 0 8px">${escape(option.text)}</p>
+            <div style="background-color:#f8f5ed;border-left:3px solid #b18b3b;padding:9px 12px">
+              <strong>Feedback</strong><br>${escape(option.rationale)}
+            </div>
+          </div>`).join('')}
+      </div>`).join('')}
     <p><a href="${programme}">See the Accelerator sessions</a></p>
   </div>
 </body>

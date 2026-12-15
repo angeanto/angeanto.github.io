@@ -48,6 +48,8 @@ test('validates, scores and queues a transactional report', async context => {
     }
     assert.doesNotMatch(payload.text, /[;—]/)
     assert.match(payload.html, /Technical &amp; Analytical Thinking/)
+    assert.equal((payload.html.match(/<strong>Feedback<\/strong>/g) ?? []).length, bank.questions.length * 4)
+    assert.match(payload.text, /Option A · [0-3]\/3[^\n]*\n[^\n]+\nFeedback\n/)
     const [chart, logo] = payload.attachments
     assert.equal(logo.disposition, 'inline')
     assert.equal(Buffer.from(logo.content, 'base64').subarray(1, 4).toString(), 'PNG')
