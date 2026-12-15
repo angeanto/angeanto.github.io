@@ -381,3 +381,7 @@ jekyll-spaceship:
 
 # Shared identity with DataConscious Labs.
 logo: "/assets/images/branding/data-conscious-wordmark-transparent.png"
+
+# Assessment report delivery
+assessment_report_url: "https://dc-assessment-report.antonis-angelakis93.workers.dev/api/assessment/report"
+assessment_turnstile_site_key: "0x4AAAAAAGwuyF2mizPLbVV2"
